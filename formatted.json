@@ -1,0 +1,722 @@
+{
+  "success": true,
+  "date": "2026-05-11",
+  "schedules": [
+    {
+      "id": 62,
+      "user_id": 517,
+      "role": "club",
+      "branch_id": 349,
+      "sport_id": 31,
+      "guest_seating": "1",
+      "capacity": "5",
+      "is_activated": 1,
+      "is_deleted": 0,
+      "created_at": "2026-05-10T09:35:31.000000Z",
+      "updated_at": "2026-05-10T09:35:31.000000Z",
+      "courts": [
+        {
+          "id": 170,
+          "user_id": 517,
+          "schedule_id": 62,
+          "court_no": 1,
+          "is_repeat_schedule_for_other_courts": 0,
+          "is_schedule_same": 0,
+          "court_name": "0",
+          "court_img": null,
+          "sports_type": "outdoor",
+          "discount": 10,
+          "break_after_each_booking": 60,
+          "max_players": 4,
+          "max_teams": 2,
+          "schedule_status": "available",
+          "schedule_type": null,
+          "from_datetime": null,
+          "to_datetime": null,
+          "note": null,
+          "court_end_date": null,
+          "is_activated": 1,
+          "is_deleted": 0,
+          "created_at": "2026-05-10T09:35:31.000000Z",
+          "updated_at": "2026-05-10T09:35:31.000000Z",
+          "general_slots": [
+            {
+              "slot": "0900-0930",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "0930-1000",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1000-1030",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1030-1100",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1100-1130",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1130-1200",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1200-1230",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1230-1300",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            }
+          ],
+          "privilege_slots": [
+            {
+              "slot": "1400-1430",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1430-1500",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1500-1530",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1530-1600",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            }
+          ],
+          "full_slots": {
+            "full_day": {
+              "booking_percentage": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "billing_type": "Per Day",
+              "color_code": "#008000"
+            },
+            "full_week": {
+              "booking_percentage": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "billing_type": "Per Week",
+              "color_code": "#008000"
+            },
+            "full_month": {
+              "booking_percentage": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "billing_type": "Per Month",
+              "color_code": "#008000"
+            }
+          },
+          "slots": [
+            {
+              "id": 845,
+              "user_id": 517,
+              "schedule_id": 62,
+              "schedule_court_id": 170,
+              "slot_start_date": "2026-05-10",
+              "slot_end_date": null,
+              "schedule_day": "Monday",
+              "start_time": "09:00:00",
+              "end_time": "13:00:00",
+              "is_privilege_slot": 1,
+              "privilege_start_time": "14:00:00",
+              "privilege_end_time": "16:00:00",
+              "is_activated": 1,
+              "is_deleted": 0,
+              "created_at": "2026-05-10T09:35:31.000000Z",
+              "updated_at": "2026-05-10T09:35:31.000000Z"
+            }
+          ]
+        },
+        {
+          "id": 171,
+          "user_id": 517,
+          "schedule_id": 62,
+          "court_no": 2,
+          "is_repeat_schedule_for_other_courts": 0,
+          "is_schedule_same": 0,
+          "court_name": "0",
+          "court_img": null,
+          "sports_type": "outdoor",
+          "discount": 10,
+          "break_after_each_booking": 60,
+          "max_players": 4,
+          "max_teams": 2,
+          "schedule_status": "available",
+          "schedule_type": null,
+          "from_datetime": null,
+          "to_datetime": null,
+          "note": null,
+          "court_end_date": null,
+          "is_activated": 1,
+          "is_deleted": 0,
+          "created_at": "2026-05-10T09:35:31.000000Z",
+          "updated_at": "2026-05-10T09:35:31.000000Z",
+          "general_slots": [
+            {
+              "slot": "0900-0930",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "0930-1000",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1000-1030",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1030-1100",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1100-1130",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1130-1200",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1200-1230",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1230-1300",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            }
+          ],
+          "privilege_slots": [
+            {
+              "slot": "1400-1430",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1430-1500",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1500-1530",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            },
+            {
+              "slot": "1530-1600",
+              "status": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "coaches": []
+            }
+          ],
+          "full_slots": {
+            "full_day": {
+              "booking_percentage": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "billing_type": "Per Day",
+              "color_code": "#008000"
+            },
+            "full_week": {
+              "booking_percentage": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "billing_type": "Per Week",
+              "color_code": "#008000"
+            },
+            "full_month": {
+              "booking_percentage": 0,
+              "price": 60,
+              "discount": 10,
+              "discounted_price": 54,
+              "billing_type": "Per Month",
+              "color_code": "#008000"
+            }
+          },
+          "slots": [
+            {
+              "id": 852,
+              "user_id": 517,
+              "schedule_id": 62,
+              "schedule_court_id": 171,
+              "slot_start_date": "2026-05-10",
+              "slot_end_date": null,
+              "schedule_day": "Monday",
+              "start_time": "09:00:00",
+              "end_time": "13:00:00",
+              "is_privilege_slot": 1,
+              "privilege_start_time": "14:00:00",
+              "privilege_end_time": "16:00:00",
+              "is_activated": 1,
+              "is_deleted": 0,
+              "created_at": "2026-05-10T09:35:31.000000Z",
+              "updated_at": "2026-05-10T09:35:31.000000Z"
+            }
+          ]
+        },
+        {
+          "id": 172,
+          "user_id": 517,
+          "schedule_id": 62,
+          "court_no": 3,
+          "is_repeat_schedule_for_other_courts": 0,
+          "is_schedule_same": 0,
+          "court_name": "0",
+          "court_img": null,
+          "sports_type": "outdoor",
+          "discount": 33,
+          "break_after_each_booking": 60,
+          "max_players": 4,
+          "max_teams": 5,
+          "schedule_status": "available",
+          "schedule_type": null,
+          "from_datetime": null,
+          "to_datetime": null,
+          "note": null,
+          "court_end_date": null,
+          "is_activated": 1,
+          "is_deleted": 0,
+          "created_at": "2026-05-10T09:35:31.000000Z",
+          "updated_at": "2026-05-10T09:35:31.000000Z",
+          "general_slots": [
+            {
+              "slot": "0900-0930",
+              "status": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "coaches": []
+            },
+            {
+              "slot": "0930-1000",
+              "status": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "coaches": []
+            },
+            {
+              "slot": "1000-1030",
+              "status": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "coaches": []
+            },
+            {
+              "slot": "1030-1100",
+              "status": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "coaches": []
+            },
+            {
+              "slot": "1100-1130",
+              "status": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "coaches": []
+            },
+            {
+              "slot": "1130-1200",
+              "status": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "coaches": []
+            },
+            {
+              "slot": "1200-1230",
+              "status": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "coaches": []
+            },
+            {
+              "slot": "1230-1300",
+              "status": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "coaches": []
+            }
+          ],
+          "privilege_slots": [
+            {
+              "slot": "1400-1430",
+              "status": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "coaches": []
+            },
+            {
+              "slot": "1430-1500",
+              "status": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "coaches": []
+            },
+            {
+              "slot": "1500-1530",
+              "status": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "coaches": []
+            },
+            {
+              "slot": "1530-1600",
+              "status": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "coaches": []
+            }
+          ],
+          "full_slots": {
+            "full_day": {
+              "booking_percentage": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "billing_type": "Per Day",
+              "color_code": "#008000"
+            },
+            "full_week": {
+              "booking_percentage": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "billing_type": "Per Week",
+              "color_code": "#008000"
+            },
+            "full_month": {
+              "booking_percentage": 0,
+              "price": 60,
+              "discount": 33,
+              "discounted_price": 40.2,
+              "billing_type": "Per Month",
+              "color_code": "#008000"
+            }
+          },
+          "slots": [
+            {
+              "id": 859,
+              "user_id": 517,
+              "schedule_id": 62,
+              "schedule_court_id": 172,
+              "slot_start_date": "2026-05-10",
+              "slot_end_date": null,
+              "schedule_day": "Monday",
+              "start_time": "09:00:00",
+              "end_time": "13:00:00",
+              "is_privilege_slot": 1,
+              "privilege_start_time": "14:00:00",
+              "privilege_end_time": "16:00:00",
+              "is_activated": 1,
+              "is_deleted": 0,
+              "created_at": "2026-05-10T09:35:31.000000Z",
+              "updated_at": "2026-05-10T09:35:31.000000Z"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "calendar": [
+    {
+      "date": "2026-05-11",
+      "day_name": "Monday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-12",
+      "day_name": "Tuesday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-13",
+      "day_name": "Wednesday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-14",
+      "day_name": "Thursday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-15",
+      "day_name": "Friday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-16",
+      "day_name": "Saturday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-17",
+      "day_name": "Sunday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-18",
+      "day_name": "Monday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-19",
+      "day_name": "Tuesday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-20",
+      "day_name": "Wednesday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-21",
+      "day_name": "Thursday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-22",
+      "day_name": "Friday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-23",
+      "day_name": "Saturday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-24",
+      "day_name": "Sunday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-25",
+      "day_name": "Monday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-26",
+      "day_name": "Tuesday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-27",
+      "day_name": "Wednesday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-28",
+      "day_name": "Thursday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-29",
+      "day_name": "Friday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-30",
+      "day_name": "Saturday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-05-31",
+      "day_name": "Sunday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-06-01",
+      "day_name": "Monday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-06-02",
+      "day_name": "Tuesday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-06-03",
+      "day_name": "Wednesday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-06-04",
+      "day_name": "Thursday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-06-05",
+      "day_name": "Friday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-06-06",
+      "day_name": "Saturday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-06-07",
+      "day_name": "Sunday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-06-08",
+      "day_name": "Monday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-06-09",
+      "day_name": "Tuesday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    },
+    {
+      "date": "2026-06-10",
+      "day_name": "Wednesday",
+      "booking_percentage": 0,
+      "color_code": "#008000"
+    }
+  ]
+}

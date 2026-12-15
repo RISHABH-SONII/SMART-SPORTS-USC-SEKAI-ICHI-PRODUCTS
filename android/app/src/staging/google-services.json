@@ -1,0 +1,85 @@
+{
+  "project_info": {
+    "project_number": "213064809906",
+    "firebase_url": "https://sekai-ichi-dev.firebaseio.com",
+    "project_id": "sekai-ichi-dev",
+    "storage_bucket": "sekai-ichi-dev.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:213064809906:android:b91d8da6715ca6723738ab",
+        "android_client_info": {
+          "package_name": "com.awaazindiatv.sekai_ichi"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "213064809906-liiu0cs9kmu3eegajfuer9gipe4rj5bf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC4PNSl4abIr4VfcPTIKFgIjhcN9UKycT8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "213064809906-liiu0cs9kmu3eegajfuer9gipe4rj5bf.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "213064809906-53lvhjo9nrc703o6fa7vpf7ofuo0g7as.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.awaazindiatv.sekai-ichi",
+                "app_store_id": "1562259082"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:213064809906:android:d02f75f994d651f73738ab",
+        "android_client_info": {
+          "package_name": "com.courtreserve.sekai_ichi"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "213064809906-liiu0cs9kmu3eegajfuer9gipe4rj5bf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC4PNSl4abIr4VfcPTIKFgIjhcN9UKycT8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "213064809906-liiu0cs9kmu3eegajfuer9gipe4rj5bf.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "213064809906-53lvhjo9nrc703o6fa7vpf7ofuo0g7as.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.awaazindiatv.sekai-ichi",
+                "app_store_id": "1562259082"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
