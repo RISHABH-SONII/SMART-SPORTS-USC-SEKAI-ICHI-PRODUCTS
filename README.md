@@ -137,7 +137,7 @@ lib/
 
 ## 📦 Download APK (Preview & Review)
 
-> _No APK release or live demo link has been attached yet. Add your Google Drive, GitHub Releases, or web deployment URL here when ready._
+- **Android Release APK**: [Download Smart Sports APK](https://drive.google.com/file/d/171lTdVS_j62HFWqVm6RSIM7QDoN2gtgA/view?usp=sharing)
 
 ---
 
