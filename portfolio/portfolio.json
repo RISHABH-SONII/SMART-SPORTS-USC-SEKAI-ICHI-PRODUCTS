@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "published": true,
+  "featured": true,
+  "slug": "smart-sports",
+  "title": "Smart Sports — Multi-Role Sports Ecosystem",
+  "category": "Mobile App",
+  "description": "A multi-platform Flutter sports management app with role-based access control across 6 user roles, real-time court bookings, Google Maps club discovery, and Stripe payments.",
+  "detailedDescription": "Smart Sports is a comprehensive Flutter application built with a feature-first modular architecture, Riverpod state management, and GoRouter navigation to connect players, coaches, clubs, corporate teams, merchandisers, and freelance service providers in one unified ecosystem. It provides tailored dashboards, permissions, and workflows for 6 distinct user roles alongside interactive court slot reservation with countdown timers, Google Maps club and court discovery, Stripe Connect onboarding and checkout, and Firebase push notifications with deep linking.",
+  "platforms": [
+    "Android",
+    "iOS",
+    "Web"
+  ],
+  "technologies": [
+    "Flutter 3.35.0",
+    "Dart",
+    "Riverpod",
+    "GoRouter",
+    "Dio",
+    "Stripe (flutter_stripe)",
+    "Google Maps Flutter",
+    "Firebase Cloud Messaging",
+    "SharedPreferences",
+    "Syncfusion PDF Viewer"
+  ],
+  "features": [
+    "Role-Based Access Control (RBAC) supporting 6 distinct user roles: Member, Club, Coach, Corporate, Merchandiser, and Freelancer",
+    "Interactive court & slot booking with general, privilege, and recurring schedules plus live reservation countdown timers",
+    "Google Maps integration with geolocation, distance filtering, and custom club/court info windows",
+    "In-app Stripe payment processing and Stripe Connect onboarding via WebView with downloadable onboarding manuals",
+    "Firebase Cloud Messaging push notifications, local notifications, and deep-link routing via app_links",
+    "Multi-environment flavor support (dev, staging, prod) with responsive scaling via flutter_screenutil"
+  ],
+  "coverImage": "images/cover.webp",
+  "heroImages": [
+    "images/dashboard.webp",
+    "images/onboarding.webp"
+  ],
+  "galleryImages": [
+    "images/cover.webp",
+    "images/onboarding.webp",
+    "images/dashboard.webp",
+    "images/booking-slots.webp",
+    "images/clubs-map.webp",
+    "images/settings.webp"
+  ],
+  "imageDescriptions": {
+    "images/cover.webp": "The Smart Sports brand showcase and app overview featuring the circular Smart Sports emblem and multi-role ecosystem identity. Highlights the unified platform connecting members, clubs, coaches, corporate accounts, merchandisers, and freelancers.",
+    "images/onboarding.webp": "The landing and onboarding experience introducing nearby sports clubs, featured coaches, equipment categories, and upcoming tournaments. Users can explore public sports offerings or sign in to their role-specific workspace.",
+    "images/dashboard.webp": "The role-aware Smart Sports dashboard dynamically tailored via RoleNavigationManager and Riverpod providers. Surfaces quick access to court bookings, club management, events, sponsorships, transactions, and role-specific sidebar navigation.",
+    "images/booking-slots.webp": "The interactive court booking and slot selection screen supporting general, privilege, and recurring slot schedules with a live reservation countdown timer. Connects seamlessly to the booking review and Stripe payment checkout flow.",
+    "images/clubs-map.webp": "The Google Maps club discovery view powered by geolocator and custom map info windows. Allows users to filter nearby clubs by distance and sport, inspect club details, and jump directly into court booking.",
+    "images/settings.webp": "The shared settings and profile management screen supporting role-specific profile details, financial/Stripe onboarding status, password updates, notifications, and legal/terms of service views."
+  },
+  "displayOrder": 1,
+  "links": {
+    "live": null,
+    "demo": null,
+    "playStore": null,
+    "appStore": null,
+    "github": "https://github.com/RISHABH-SONII/SMART-SPORTS-USC-SEKAI-ICHI-PRODUCTS"
+  }
+}
+
