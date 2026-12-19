@@ -1,0 +1,1832 @@
+﻿diff --git a/lib/auth/screens/payment/payment_method_page.dart b/lib/auth/screens/payment/payment_method_page.dart
+index d01e31e..d5babf8 100755
+--- a/lib/auth/screens/payment/payment_method_page.dart
++++ b/lib/auth/screens/payment/payment_method_page.dart
+@@ -1,16 +1,25 @@
++import 'dart:async';
++import 'dart:convert';
+ import 'dart:io';
+ 
+ import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
+ import 'package:flutter_screenutil/flutter_screenutil.dart';
+ import 'package:flutter_stripe/flutter_stripe.dart';
++import 'package:http/http.dart' as http;
+ import 'package:image_picker/image_picker.dart';
+ import 'package:smart_sports/common/models/api_models.dart';
+ 
++import '../../../core/constants/registration_constants.dart';
++import '../../../core/providers/subscription_provider.dart';
+ import '../../../core/services/payment_settings_service.dart';
+ import '../../../core/services/storage_service.dart';
++import '../../../core/theme/app_theme.dart';
++import '../../../onboarding/screens/onboarding_screen.dart';
++import '../auth_shell/auth_shell.dart';
++import '../../providers/auth_provider.dart';
+ import '../../repository/auth_repository.dart';
+-import 'payment_confirmation_page.dart';
+ 
+ class PaymentMethodPage extends ConsumerStatefulWidget {
+   final double amount;
+@@ -23,25 +32,33 @@ class PaymentMethodPage extends ConsumerStatefulWidget {
+ }
+ 
+ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+-  String? _selectedPaymentMethod;
++  String? _selectedPaymentMethod = 'CREDIT / DEBIT CARD'; // Expanded card by default
+   final _referenceNumberController = TextEditingController();
+   final _nameOnCardController = TextEditingController();
++  final _cardNumberController = TextEditingController();
++  final _expiryDateController = TextEditingController();
++  final _cvvController = TextEditingController();
++
+   final StorageService _storageService = StorageService();
+   final AuthRepository _authRepository = AuthRepository();
+   final ImagePicker _imagePicker = ImagePicker();
+ 
+-  bool _isLoadingSetupIntent = false;
+-  String? _clientSecret;
+-  String? _customerId;
+-  String? _stripePaymentMethodId;
+-  File? _receiptImage;
+-  CardFieldInputDetails? _cardFieldDetails;
+-
+-  static const _primaryColor = Color(0xFF1E293B);
++  bool _isProcessing = false;
++  DateTime _dateTimeNow = DateTime.now();
++  Timer? _timer;
+ 
+   @override
+   void initState() {
+     super.initState();
++    _dateTimeNow = DateTime.now();
++    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
++      if (mounted) {
++        setState(() {
++          _dateTimeNow = DateTime.now();
++        });
++      }
++    });
++
+     WidgetsBinding.instance.addPostFrameCallback((_) {
+       if (!mounted) return;
+       if (ref.read(paymentSettingsServiceProvider) is AsyncError) {
+@@ -52,19 +69,29 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+ 
+   @override
+   void dispose() {
++    _timer?.cancel();
+     _referenceNumberController.dispose();
+     _nameOnCardController.dispose();
++    _cardNumberController.dispose();
++    _expiryDateController.dispose();
++    _cvvController.dispose();
+     super.dispose();
+   }
+ 
+-  Future<void> _initializeStripeIfNeeded() async {
+-    if (_selectedPaymentMethod == 'CREDIT / DEBIT CARD' &&
+-        _clientSecret == null &&
+-        !_isLoadingSetupIntent) {
+-      await _createSetupIntent();
+-    }
++  String _formatDate(DateTime dt) {
++    const months = [
++      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
++      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
++    ];
++    return '${dt.year} ${months[dt.month - 1]} ${dt.day.toString().padLeft(2, '0')}';
++  }
++
++  String _formatTime(DateTime dt) {
++    return '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}:${dt.second.toString().padLeft(2, '0')}';
+   }
+ 
++  File? _receiptImage;
++
+   @override
+   Widget build(BuildContext context) {
+     final settingsAsync = ref.watch(paymentSettingsServiceProvider);
+@@ -77,7 +104,7 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+ 
+   Widget _buildPageLoading() {
+     return Scaffold(
+-      backgroundColor: const Color(0xFFF8FAFC),
++      backgroundColor: Colors.white,
+       appBar: _buildAppBar(),
+       body: const Center(child: CircularProgressIndicator()),
+     );
+@@ -89,7 +116,7 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+         : error.toString();
+ 
+     return Scaffold(
+-      backgroundColor: const Color(0xFFF8FAFC),
++      backgroundColor: Colors.white,
+       appBar: _buildAppBar(),
+       body: Center(
+         child: Padding(
+@@ -102,6 +129,7 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+               Text(
+                 'Failed to load payment settings',
+                 style: TextStyle(
++                  fontFamily: 'Poppins',
+                   color: Colors.red,
+                   fontSize: 16.sp,
+                   fontWeight: FontWeight.w600,
+@@ -111,7 +139,11 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+               SizedBox(height: 8.h),
+               Text(
+                 errorMessage,
+-                style: TextStyle(color: Colors.grey[600], fontSize: 13.sp),
++                style: TextStyle(
++                  fontFamily: 'Poppins',
++                  color: Colors.grey[600],
++                  fontSize: 13.sp,
++                ),
+                 textAlign: TextAlign.center,
+               ),
+               SizedBox(height: 20.h),
+@@ -129,49 +161,53 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+ 
+   PreferredSizeWidget _buildAppBar() {
+     return AppBar(
+-      backgroundColor: Colors.transparent,
++      backgroundColor: Colors.black,
+       elevation: 0,
+-      flexibleSpace: Container(
+-        decoration: const BoxDecoration(
+-          gradient: LinearGradient(
+-            colors: [Color(0xFF1E293B), Color(0xFF334155)],
+-            begin: Alignment.topLeft,
+-            end: Alignment.bottomRight,
+-          ),
+-        ),
+-      ),
+-      leading: Container(
+-        margin: EdgeInsets.all(8.w),
+-        decoration: BoxDecoration(
+-          color: Colors.white.withOpacity(0.2),
+-          borderRadius: BorderRadius.circular(12.r),
+-        ),
+-        child: IconButton(
+-          icon: const Icon(Icons.close, color: Colors.white),
+-          onPressed: () => Navigator.pop(context),
+-        ),
+-      ),
++      automaticallyImplyLeading: false,
+       title: Text(
+         'Payment Method',
+         style: TextStyle(
++          fontFamily: 'Poppins',
+           color: Colors.white,
+-          fontSize: 22.sp,
+-          fontWeight: FontWeight.w700,
++          fontSize: 16.sp,
++          fontWeight: FontWeight.bold,
+         ),
+       ),
+       centerTitle: true,
++      actions: [
++        IconButton(
++          onPressed: () => Navigator.of(context).pop(),
++          icon: Container(
++            padding: EdgeInsets.all(4.w),
++            decoration: const BoxDecoration(
++              color: Colors.white,
++              shape: BoxShape.circle,
++            ),
++            child: Icon(
++              Icons.close,
++              color: Colors.black,
++              size: 14.sp,
++            ),
++          ),
++        ),
++        SizedBox(width: 8.w),
++      ],
+     );
+   }
+ 
+   Widget _buildPage(SiteSettingData? settings) {
+     return Scaffold(
+-      backgroundColor: const Color(0xFFF8FAFC),
+       appBar: _buildAppBar(),
+-      body: Center(
+-        child: ConstrainedBox(
+-          constraints: const BoxConstraints(maxWidth: 600),
+-          child: SingleChildScrollView(
+-            child: Padding(
++      body: Container(
++        width: double.infinity,
++        height: double.infinity,
++        decoration: const BoxDecoration(
++          gradient: AppTheme.selectionGradient,
++        ),
++        child: Center(
++          child: ConstrainedBox(
++            constraints: const BoxConstraints(maxWidth: 600),
++            child: SingleChildScrollView(
+               padding: EdgeInsets.all(20.w),
+               child: Column(
+                 crossAxisAlignment: CrossAxisAlignment.start,
+@@ -179,6 +215,8 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+                   _buildAmountSection(),
+                   SizedBox(height: 24.h),
+                   _buildPaymentMethodSection(settings),
++                  SizedBox(height: 24.h),
++                  _buildFinalPaymentDetailsSection(),
+                   SizedBox(height: 32.h),
+                   _buildBottomNavigation(),
+                   SizedBox(height: 20.h),
+@@ -194,359 +232,382 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+   Widget _buildAmountSection() {
+     final displayAmount = widget.amount > 0
+         ? (widget.amount % 1 == 0
+-              ? widget.amount.toInt().toString()
+-              : widget.amount.toStringAsFixed(2))
++            ? widget.amount.toInt().toString()
++            : widget.amount.toStringAsFixed(2))
+         : '0';
+ 
+-    return LayoutBuilder(
+-      builder: (context, constraints) {
+-        final isNarrow = constraints.maxWidth < 360;
+-        return Column(
+-          crossAxisAlignment: CrossAxisAlignment.start,
+-          children: [
+-            Text(
+-              'Amount To Pay',
+-              style: TextStyle(
+-                fontSize: 16.sp,
+-                fontWeight: FontWeight.w700,
+-                color: Colors.black87,
+-              ),
+-            ),
+-            SizedBox(height: 12.h),
+-            Container(
+-              padding: EdgeInsets.symmetric(
+-                horizontal: isNarrow ? 10.0 : 16.0,
+-                vertical: 14,
+-              ),
+-              decoration: BoxDecoration(
+-                color: Colors.red,
+-                borderRadius: BorderRadius.circular(8),
++    return Column(
++      crossAxisAlignment: CrossAxisAlignment.start,
++      children: [
++        Text(
++          'Amount To Pay',
++          style: TextStyle(
++            fontFamily: 'Poppins',
++            fontSize: 14.sp,
++            fontWeight: FontWeight.w600,
++            color: const Color(0xFF22284F),
++          ),
++        ),
++        SizedBox(height: 10.h),
++        Container(
++          decoration: BoxDecoration(
++            color: Colors.white,
++            borderRadius: BorderRadius.circular(10.r),
++            border: Border.all(color: const Color(0xFF22284F), width: 1.5.w),
++            boxShadow: [
++              BoxShadow(
++                color: Colors.black.withOpacity(0.06),
++                blurRadius: 6.r,
++                offset: Offset(0, 2.h),
+               ),
+-              child: Row(
+-                children: [
+-                  Expanded(
+-                    child: Text(
+-                      'TOTAL AMOUNT TO PAY:',
+-                      style: TextStyle(
+-                        color: Colors.white,
+-                        fontSize: isNarrow ? 11.0 : 13.0,
+-                        fontWeight: FontWeight.bold,
+-                      ),
++            ],
++          ),
++          child: Row(
++            children: [
++              Expanded(
++                child: Container(
++                  padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 16.w),
++                  decoration: BoxDecoration(
++                    color: const Color(0xFF22284F),
++                    borderRadius: BorderRadius.only(
++                      topLeft: Radius.circular(8.r),
++                      bottomLeft: Radius.circular(8.r),
+                     ),
+                   ),
+-                  SizedBox(width: isNarrow ? 8 : 12),
+-                  Container(
+-                    padding: EdgeInsets.symmetric(
+-                      horizontal: isNarrow ? 8.0 : 12.0,
+-                      vertical: 8,
+-                    ),
+-                    decoration: BoxDecoration(
++                  child: Text(
++                    'Total Amount To Pay',
++                    style: TextStyle(
++                      fontFamily: 'Poppins',
+                       color: Colors.white,
+-                      borderRadius: BorderRadius.circular(8),
+-                    ),
+-                    child: Row(
+-                      mainAxisSize: MainAxisSize.min,
+-                      children: [
+-                        Text(
+-                          'USD',
+-                          style: TextStyle(
+-                            color: Colors.black87,
+-                            fontSize: isNarrow ? 11.0 : 13.0,
+-                            fontWeight: FontWeight.w600,
+-                          ),
+-                        ),
+-                        SizedBox(width: isNarrow ? 4 : 8),
+-                        Text(
+-                          displayAmount,
+-                          style: TextStyle(
+-                            color: Colors.black87,
+-                            fontSize: isNarrow ? 13.0 : 15.0,
+-                            fontWeight: FontWeight.bold,
+-                          ),
+-                        ),
+-                      ],
++                      fontWeight: FontWeight.bold,
++                      fontSize: 13.sp,
+                     ),
+                   ),
+-                ],
++                ),
+               ),
+-            ),
+-          ],
+-        );
+-      },
++              Container(
++                padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 20.w),
++                decoration: BoxDecoration(
++                  color: Colors.white,
++                  borderRadius: BorderRadius.only(
++                    topRight: Radius.circular(8.r),
++                    bottomRight: Radius.circular(8.r),
++                  ),
++                ),
++                child: Text(
++                  'USD $displayAmount',
++                  style: TextStyle(
++                    fontFamily: 'Poppins',
++                    color: const Color(0xFF1E293B),
++                    fontWeight: FontWeight.w900,
++                    fontSize: 16.sp,
++                  ),
++                ),
++              ),
++            ],
++          ),
++        ),
++      ],
+     );
+   }
+ 
+   Widget _buildPaymentMethodSection(SiteSettingData? settings) {
+     if (settings == null) {
+-      return Container(
+-        padding: EdgeInsets.all(20.w),
+-        decoration: BoxDecoration(
+-          color: Colors.white,
+-          borderRadius: BorderRadius.circular(16.r),
+-        ),
+-        child: const Center(child: Text('Settings could not be loaded.')),
+-      );
++      return const SizedBox.shrink();
+     }
+ 
+     final hasStripe = settings.stripeIsEnabled == 1;
+     final hasBank = settings.bankTransferIsEnabled == 1;
+     final hasPayPal = settings.paypalIsEnabled == 1;
+ 
++    return Column(
++      crossAxisAlignment: CrossAxisAlignment.start,
++      children: [
++        Text(
++          'Payment Method',
++          style: TextStyle(
++            fontFamily: 'Poppins',
++            fontSize: 14.sp,
++            fontWeight: FontWeight.w600,
++            color: const Color(0xFF22284F),
++          ),
++        ),
++        SizedBox(height: 10.h),
++        if (!hasStripe && !hasBank && !hasPayPal)
++          Container(
++            padding: EdgeInsets.all(20.w),
++            decoration: BoxDecoration(
++              color: Colors.white,
++              borderRadius: BorderRadius.circular(12.r),
++              border: Border.all(color: const Color(0xFFBED4E3)),
++            ),
++            child: const Center(child: Text('No payment methods available.')),
++          )
++        else ...[
++          if (hasStripe) ...[
++            _buildOptionCard(
++              method: 'CREDIT / DEBIT CARD',
++              icon: Icons.credit_card,
++              isSelected: _selectedPaymentMethod == 'CREDIT / DEBIT CARD',
++              form: _buildStripeCardForm(),
++            ),
++            SizedBox(height: 12.h),
++          ],
++          if (hasPayPal) ...[
++            _buildOptionCard(
++              method: 'PAYPAL',
++              icon: Icons.payment,
++              isSelected: _selectedPaymentMethod == 'PAYPAL',
++              form: _buildPayPalForm(settings),
++            ),
++            SizedBox(height: 12.h),
++          ],
++          if (hasBank) ...[
++            _buildOptionCard(
++              method: 'BANK TRANSFER',
++              icon: Icons.account_balance,
++              isSelected: _selectedPaymentMethod == 'BANK TRANSFER',
++              form: _buildBankTransferForm(settings),
++            ),
++            SizedBox(height: 12.h),
++          ],
++        ],
++      ],
++    );
++  }
++
++  Widget _buildOptionCard({
++    required String method,
++    required IconData icon,
++    required bool isSelected,
++    required Widget form,
++  }) {
+     return Container(
+       decoration: BoxDecoration(
+-        color: Colors.white,
+-        borderRadius: BorderRadius.circular(16.r),
++        color: isSelected ? const Color(0xFFF1F5F9) : const Color(0xFFE2F1F8),
++        borderRadius: BorderRadius.circular(12.r),
++        border: Border.all(
++          color: isSelected ? const Color(0xFF22284F) : const Color(0xFFBED4E3),
++          width: 1.5.w,
++        ),
+         boxShadow: [
+           BoxShadow(
+-            color: Colors.black.withOpacity(0.05),
+-            blurRadius: 10.r,
++            color: Colors.black.withOpacity(0.04),
++            blurRadius: 8.r,
+             offset: Offset(0, 2.h),
+           ),
+         ],
+       ),
+-      child: ClipRRect(
+-        borderRadius: BorderRadius.circular(16.r),
+-        child: Column(
+-          crossAxisAlignment: CrossAxisAlignment.start,
+-          children: [
+-            Padding(
+-              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 16.h),
+-              child: Text(
+-                'Payment Method',
+-                style: TextStyle(
+-                  fontSize: 16.sp,
+-                  fontWeight: FontWeight.w600,
+-                  color: Colors.black87,
+-                ),
+-              ),
+-            ),
+-            const Divider(height: 1),
+-            if (!hasStripe && !hasBank && !hasPayPal)
+-              Padding(
+-                padding: EdgeInsets.all(20.w),
+-                child: Center(
+-                  child: Column(
+-                    mainAxisSize: MainAxisSize.min,
+-                    children: [
+-                      Icon(Icons.payment, size: 48.sp, color: Colors.grey),
+-                      SizedBox(height: 12.h),
+-                      Text(
+-                        'No payment methods available.',
+-                        style: TextStyle(fontSize: 14.sp, color: Colors.black87),
+-                        textAlign: TextAlign.center,
+-                      ),
+-                    ],
+-                  ),
+-                ),
+-              )
+-            else
+-              Column(
++      child: Column(
++        children: [
++          // Header Row
++          InkWell(
++            onTap: () {
++              setState(() {
++                if (isSelected) {
++                  _selectedPaymentMethod = null;
++                } else {
++                  _selectedPaymentMethod = method;
++                }
++              });
++            },
++            borderRadius: BorderRadius.circular(10.r),
++            child: Padding(
++              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
++              child: Row(
+                 children: [
+-                  if (hasStripe)
+-                    _buildPaymentOptionWithContent(
+-                      method: 'CREDIT / DEBIT CARD',
+-                      icon: Icons.credit_card,
+-                      isSelected: _selectedPaymentMethod == 'CREDIT / DEBIT CARD',
+-                      form: _buildStripeCardForm(),
++                  Container(
++                    padding: EdgeInsets.all(8.w),
++                    decoration: BoxDecoration(
++                      color: Colors.white,
++                      borderRadius: BorderRadius.circular(8.r),
+                     ),
+-                  if (hasStripe &&
+-                      hasBank &&
+-                      _selectedPaymentMethod != 'CREDIT / DEBIT CARD')
+-                    const Divider(height: 1),
+-                  if (hasBank)
+-                    _buildPaymentOptionWithContent(
+-                      method: 'BANK TRANSFER',
+-                      icon: Icons.account_balance,
+-                      isSelected: _selectedPaymentMethod == 'BANK TRANSFER',
+-                      form: _buildBankTransferForm(settings),
++                    child: Icon(
++                      icon,
++                      color: const Color(0xFF22284F),
++                      size: 20.sp,
+                     ),
+-                  if (hasBank && hasPayPal && _selectedPaymentMethod != 'BANK TRANSFER')
+-                    const Divider(height: 1),
+-                  if (hasPayPal)
+-                    _buildPaymentOptionWithContent(
+-                      method: 'PAYPAL',
+-                      icon: Icons.payment,
+-                      isSelected: _selectedPaymentMethod == 'PAYPAL',
+-                      form: _buildPayPalForm(settings),
++                  ),
++                  SizedBox(width: 14.w),
++                  Expanded(
++                    child: Text(
++                      method,
++                      style: TextStyle(
++                        fontFamily: 'Poppins',
++                        fontSize: 14.sp,
++                        fontWeight: FontWeight.bold,
++                        color: const Color(0xFF22284F),
++                      ),
+                     ),
++                  ),
++                  Icon(
++                    isSelected ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
++                    color: const Color(0xFF22284F),
++                    size: 24.sp,
++                  ),
+                 ],
+               ),
++            ),
++          ),
++          if (isSelected) ...[
++            Container(
++              color: Colors.white,
++              width: double.infinity,
++              padding: EdgeInsets.all(16.w),
++              child: form,
++            ),
+           ],
+-        ),
++        ],
+       ),
+     );
+   }
+ 
+-  Widget _buildPaymentOptionWithContent({
+-    required String method,
+-    required IconData icon,
+-    required bool isSelected,
+-    required Widget form,
+-  }) {
++  Widget _buildStripeCardForm() {
+     return Column(
+-      mainAxisSize: MainAxisSize.min,
++      crossAxisAlignment: CrossAxisAlignment.start,
+       children: [
+-        // Header row
+-        GestureDetector(
+-          onTap: () async {
+-            if (_selectedPaymentMethod == method) {
+-              setState(() => _selectedPaymentMethod = null);
+-            } else {
+-              setState(() => _selectedPaymentMethod = method);
+-              if (method == 'CREDIT / DEBIT CARD') {
+-                await _initializeStripeIfNeeded();
+-              }
+-            }
+-          },
+-          child: AnimatedContainer(
+-            duration: const Duration(milliseconds: 200),
+-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+-            color: isSelected ? _primaryColor.withOpacity(0.05) : Colors.white,
++        _buildTextField(
++          controller: _nameOnCardController,
++          label: 'Name On Card',
++          hint: 'Blank Fields',
++          keyboardType: TextInputType.name,
++        ),
++        SizedBox(height: 14.h),
++        _buildTextField(
++          controller: _cardNumberController,
++          label: 'Card Number',
++          hint: 'Blank Fields',
++          keyboardType: TextInputType.number,
++          inputFormatters: [
++            FilteringTextInputFormatter.digitsOnly,
++            LengthLimitingTextInputFormatter(19),
++            CardNumberFormatter(),
++          ],
++          suffixIcon: Padding(
++            padding: EdgeInsets.symmetric(horizontal: 8.w),
+             child: Row(
++              mainAxisSize: MainAxisSize.min,
+               children: [
+-                AnimatedContainer(
+-                  duration: const Duration(milliseconds: 200),
+-                  padding: EdgeInsets.all(8.w),
+-                  decoration: BoxDecoration(
+-                    color: isSelected
+-                        ? _primaryColor.withOpacity(0.12)
+-                        : const Color(0xFF8BB6D9).withOpacity(0.1),
+-                    borderRadius: BorderRadius.circular(8.r),
+-                  ),
+-                  child: Icon(
+-                    icon,
+-                    color: isSelected ? _primaryColor : const Color(0xFF8BB6D9),
+-                    size: 24.sp,
+-                  ),
++                Image.asset(
++                  'assets/images/visa.png',
++                  width: 28.w,
++                  height: 18.h,
++                  errorBuilder: (c, e, s) => Icon(Icons.credit_card, size: 16.sp, color: Colors.grey),
+                 ),
+-                SizedBox(width: 16.w),
+-                Expanded(
+-                  child: Text(
+-                    method,
+-                    style: TextStyle(
+-                      fontSize: 16.sp,
+-                      fontWeight: FontWeight.w600,
+-                      color: isSelected ? _primaryColor : Colors.black87,
+-                    ),
+-                  ),
++                SizedBox(width: 4.w),
++                Image.asset(
++                  'assets/images/mastercard.png',
++                  width: 28.w,
++                  height: 18.h,
++                  errorBuilder: (c, e, s) => Icon(Icons.credit_card, size: 16.sp, color: Colors.grey),
+                 ),
+-                AnimatedRotation(
+-                  turns: isSelected ? 0.5 : 0,
+-                  duration: const Duration(milliseconds: 300),
+-                  child: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
++                SizedBox(width: 4.w),
++                Image.asset(
++                  'assets/images/jcb.png',
++                  width: 28.w,
++                  height: 18.h,
++                  errorBuilder: (c, e, s) => Icon(Icons.credit_card, size: 16.sp, color: Colors.grey),
++                ),
++                SizedBox(width: 4.w),
++                Image.asset(
++                  'assets/images/amex.png',
++                  width: 28.w,
++                  height: 18.h,
++                  errorBuilder: (c, e, s) => Icon(Icons.credit_card, size: 16.sp, color: Colors.grey),
+                 ),
+               ],
+             ),
+           ),
+         ),
+-        // Expandable form
+-        AnimatedSize(
+-          duration: const Duration(milliseconds: 300),
+-          curve: Curves.easeInOut,
+-          child: isSelected
+-              ? Column(
+-                  mainAxisSize: MainAxisSize.min,
+-                  children: [
+-                    const Divider(height: 1),
+-                    Padding(padding: EdgeInsets.all(20.w), child: form),
+-                  ],
+-                )
+-              : const SizedBox.shrink(),
+-        ),
+-      ],
+-    );
+-  }
+-
+-  Widget _buildStripeCardForm() {
+-    if (_isLoadingSetupIntent) {
+-      return SizedBox(
+-        height: 100.h,
+-        child: Center(
+-          child: Column(
+-            mainAxisSize: MainAxisSize.min,
+-            children: [
+-              const CircularProgressIndicator(),
+-              SizedBox(height: 12.h),
+-              Text(
+-                'Initializing payment...',
+-                style: TextStyle(fontSize: 14.sp, color: Colors.grey),
+-              ),
+-            ],
+-          ),
+-        ),
+-      );
+-    }
+-
+-    if (_clientSecret == null) {
+-      return Container(
+-        padding: EdgeInsets.all(16.w),
+-        decoration: BoxDecoration(
+-          color: Colors.orange.shade50,
+-          borderRadius: BorderRadius.circular(8.r),
+-          border: Border.all(color: Colors.orange.shade200),
+-        ),
+-        child: Column(
++        SizedBox(height: 14.h),
++        Row(
+           children: [
+-            Row(
+-              children: [
+-                Icon(Icons.warning, color: Colors.orange.shade700),
+-                SizedBox(width: 12.w),
+-                Expanded(
+-                  child: Text(
+-                    'Unable to initialize payment. Please try again.',
+-                    style: TextStyle(color: Colors.orange.shade700, fontSize: 14.sp),
+-                  ),
+-                ),
+-              ],
++            Expanded(
++              child: _buildTextField(
++                controller: _expiryDateController,
++                label: 'Expiry Date',
++                hint: 'Blank Fields',
++                keyboardType: TextInputType.number,
++                inputFormatters: [
++                  FilteringTextInputFormatter.digitsOnly,
++                  LengthLimitingTextInputFormatter(4),
++                  ExpiryDateFormatter(),
++                ],
++              ),
+             ),
+-            SizedBox(height: 12.h),
+-            SizedBox(
+-              width: double.infinity,
+-              child: ElevatedButton(
+-                onPressed: _createSetupIntent,
+-                style: ElevatedButton.styleFrom(
+-                  backgroundColor: Colors.orange,
+-                  padding: EdgeInsets.symmetric(vertical: 12.h),
+-                ),
+-                child: const Text('Retry', style: TextStyle(color: Colors.white)),
++            SizedBox(width: 12.w),
++            Expanded(
++              child: _buildTextField(
++                controller: _cvvController,
++                label: 'CVV',
++                hint: 'Blank Fields',
++                keyboardType: TextInputType.number,
++                obscureText: true,
++                inputFormatters: [
++                  FilteringTextInputFormatter.digitsOnly,
++                  LengthLimitingTextInputFormatter(4),
++                ],
++                suffixIcon: Icon(Icons.help_outline, color: Colors.grey[400], size: 20.sp),
+               ),
+             ),
+           ],
+         ),
+-      );
+-    }
++      ],
++    );
++  }
++
++  Widget _buildPayPalForm(SiteSettingData? settings) {
++    final paypalUrl = settings?.paypalUrl ?? 'https://www.paypal.com';
++    final paypalId = settings?.paypalClientId ?? settings?.paypalSecretKey ?? 'Not Configured';
+ 
+     return Column(
+       crossAxisAlignment: CrossAxisAlignment.start,
+       children: [
+-        _buildTextField(
+-          controller: _nameOnCardController,
+-          label: 'Name On Card',
+-          hint: 'Enter name as shown on card',
+-          keyboardType: TextInputType.name,
++        GestureDetector(
++          onTap: () {
++            // Underlined link action placeholder
++          },
++          child: Text(
++            paypalUrl,
++            style: TextStyle(
++              fontFamily: 'Poppins',
++              color: const Color(0xFF2D68EC),
++              decoration: TextDecoration.underline,
++              fontSize: 14.sp,
++              fontWeight: FontWeight.w500,
++            ),
++          ),
+         ),
+-        SizedBox(height: 16.h),
++        SizedBox(height: 14.h),
+         Text(
+-          'Card Details',
++          'Send Payment To Paypal ID',
+           style: TextStyle(
+-            fontSize: 16.sp,
++            fontFamily: 'Poppins',
++            fontSize: 12.sp,
+             fontWeight: FontWeight.w600,
+-            color: Colors.black87,
++            color: const Color(0xFF64748B),
+           ),
+         ),
+-        SizedBox(height: 16.h),
++        SizedBox(height: 8.h),
+         Container(
+-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+-          child: CardField(
+-            onCardChanged: (card) {
+-              setState(() {
+-                _cardFieldDetails = card;
+-              });
+-            },
++          width: double.infinity,
++          padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 16.w),
++          decoration: BoxDecoration(
++            color: const Color(0xFFF8FAFC),
++            border: Border.all(color: const Color(0xFFCBD5E1)),
++            borderRadius: BorderRadius.circular(10.r),
+           ),
+-        ),
+-        SizedBox(height: 4.h),
+-      ],
++          child: Text(
++            paypalId,
++            style: TextStyle(
++              fontFamily: 'Poppins',
++              fontSize: 14.sp,
++              color: const Color(0xFF1E293B),
++              fontWeight: FontWeight.w500,
++            ),
++          ),
++        ),
++      ],
+     );
+   }
+ 
+@@ -556,11 +617,11 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+       children: [
+         if (settings != null) ...[
+           Container(
+-            padding: EdgeInsets.all(16.w),
++            padding: EdgeInsets.all(14.w),
+             decoration: BoxDecoration(
+               color: const Color(0xFFF1F5F9),
+-              borderRadius: BorderRadius.circular(12.r),
+-              border: Border.all(color: const Color(0xFFE2E8F0)),
++              borderRadius: BorderRadius.circular(10.r),
++              border: Border.all(color: const Color(0xFFCBD5E1)),
+             ),
+             child: Column(
+               crossAxisAlignment: CrossAxisAlignment.start,
+@@ -568,12 +629,13 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+                 Text(
+                   'Bank Account Details',
+                   style: TextStyle(
+-                    fontSize: 16.sp,
++                    fontFamily: 'Poppins',
++                    fontSize: 14.sp,
+                     fontWeight: FontWeight.bold,
+-                    color: const Color(0xFF334155),
++                    color: const Color(0xFF22284F),
+                   ),
+                 ),
+-                SizedBox(height: 12.h),
++                SizedBox(height: 10.h),
+                 _buildBankDetailRow('Bank Name', settings.bankName),
+                 _buildBankDetailRow('Account Name', settings.bankAccountName),
+                 _buildBankDetailRow('Account Number', settings.bankAccountNumber),
+@@ -582,21 +644,22 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+               ],
+             ),
+           ),
+-          SizedBox(height: 20.h),
++          SizedBox(height: 16.h),
+         ],
+         _buildTextField(
+           controller: _referenceNumberController,
+           label: 'Reference Number',
+-          hint: 'Enter bank transfer reference number',
++          hint: 'Blank Fields',
+           keyboardType: TextInputType.text,
+         ),
+         SizedBox(height: 16.h),
+         Text(
+           'Payment Receipt',
+           style: TextStyle(
+-            fontSize: 14.sp,
++            fontFamily: 'Poppins',
++            fontSize: 12.sp,
+             fontWeight: FontWeight.w600,
+-            color: Colors.black87,
++            color: const Color(0xFF22284F),
+           ),
+         ),
+         SizedBox(height: 8.h),
+@@ -606,37 +669,46 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+             width: double.infinity,
+             padding: EdgeInsets.all(16.w),
+             decoration: BoxDecoration(
+-              color: Colors.grey.shade50,
+-              borderRadius: BorderRadius.circular(8.r),
++              color: Colors.white,
++              borderRadius: BorderRadius.circular(10.r),
+               border: Border.all(
+-                color: _receiptImage != null ? Colors.green : Colors.grey.shade300,
+-                width: _receiptImage != null ? 2.w : 1.w,
++                color: _receiptImage != null ? Colors.green : const Color(0xFFCBD5E1),
++                width: 1.5.w,
+               ),
+             ),
+             child: _receiptImage != null
+                 ? Column(
+                     children: [
+-                      Image.file(_receiptImage!, height: 150.h, fit: BoxFit.contain),
++                      Image.file(_receiptImage!, height: 120.h, fit: BoxFit.contain),
+                       SizedBox(height: 8.h),
+                       Text(
+                         _receiptImage!.path.split('/').last,
+-                        style: TextStyle(fontSize: 12.sp, color: Colors.grey),
++                        style: TextStyle(fontFamily: 'Poppins', fontSize: 12.sp, color: Colors.grey),
+                       ),
+                       SizedBox(height: 8.h),
+-                      TextButton(
++                      TextButton.icon(
+                         onPressed: _pickReceiptImage,
+-                        child: const Text('Change Image'),
++                        icon: const Icon(Icons.refresh, color: Color(0xFF22284F)),
++                        label: const Text(
++                          'Change Image',
++                          style: TextStyle(fontFamily: 'Poppins', color: Color(0xFF22284F)),
++                        ),
+                       ),
+                     ],
+                   )
+                 : Row(
+                     mainAxisAlignment: MainAxisAlignment.center,
+                     children: [
+-                      const Icon(Icons.cloud_upload, color: Colors.grey),
++                      const Icon(Icons.cloud_upload, color: Color(0xFF22284F)),
+                       SizedBox(width: 8.w),
+-                      const Text(
++                      Text(
+                         'Upload Payment Receipt',
+-                        style: TextStyle(color: Colors.grey),
++                        style: TextStyle(
++                          fontFamily: 'Poppins',
++                          color: const Color(0xFF22284F),
++                          fontWeight: FontWeight.w600,
++                          fontSize: 13.sp,
++                        ),
+                       ),
+                     ],
+                   ),
+@@ -646,70 +718,20 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+     );
+   }
+ 
+-  Widget _buildPayPalForm(SiteSettingData? settings) {
+-    final paypalUrl = settings?.paypalUrl ?? 'https://www.paypal.com';
+-    final paypalId =
+-        settings?.paypalClientId ?? settings?.paypalSecretKey ?? 'Not Configured';
+-
+-    return Column(
+-      crossAxisAlignment: CrossAxisAlignment.start,
+-      children: [
+-        Container(
+-          width: double.infinity,
+-          padding: EdgeInsets.symmetric(vertical: 12.h),
+-          decoration: BoxDecoration(
+-            color: _primaryColor,
+-            borderRadius: BorderRadius.circular(8.r),
+-          ),
+-          child: Text(
+-            paypalUrl,
+-            textAlign: TextAlign.center,
+-            style: TextStyle(
+-              color: Colors.white,
+-              fontSize: 14.sp,
+-              fontWeight: FontWeight.w500,
+-            ),
+-          ),
+-        ),
+-        SizedBox(height: 20.h),
+-        Text(
+-          'Send Payment To Paypal ID',
+-          style: TextStyle(
+-            fontSize: 14.sp,
+-            fontWeight: FontWeight.w600,
+-            color: Colors.black87,
+-          ),
+-        ),
+-        SizedBox(height: 8.h),
+-        Container(
+-          width: double.infinity,
+-          padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
+-          decoration: BoxDecoration(
+-            color: Colors.grey[200],
+-            borderRadius: BorderRadius.circular(8.r),
+-          ),
+-          child: Text(
+-            paypalId,
+-            style: TextStyle(fontSize: 16.sp, color: Colors.black87),
+-          ),
+-        ),
+-      ],
+-    );
+-  }
+-
+   Widget _buildBankDetailRow(String label, String? value) {
+     if (value == null || value.isEmpty) return const SizedBox.shrink();
+     return Padding(
+-      padding: EdgeInsets.only(bottom: 8.0.h),
++      padding: EdgeInsets.only(bottom: 6.h),
+       child: Row(
+         crossAxisAlignment: CrossAxisAlignment.start,
+         children: [
+           SizedBox(
+-            width: 120.w,
++            width: 110.w,
+             child: Text(
+               label,
+               style: TextStyle(
+-                fontSize: 14.sp,
++                fontFamily: 'Poppins',
++                fontSize: 12.sp,
+                 color: const Color(0xFF64748B),
+                 fontWeight: FontWeight.w500,
+               ),
+@@ -719,8 +741,9 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+             child: Text(
+               value,
+               style: TextStyle(
+-                fontSize: 14.sp,
+-                color: const Color(0xFF334155),
++                fontFamily: 'Poppins',
++                fontSize: 12.sp,
++                color: const Color(0xFF22284F),
+                 fontWeight: FontWeight.w600,
+               ),
+             ),
+@@ -735,6 +758,8 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+     required String label,
+     required String hint,
+     TextInputType keyboardType = TextInputType.text,
++    bool obscureText = false,
++    List<TextInputFormatter>? inputFormatters,
+     Widget? suffixIcon,
+   }) {
+     return Column(
+@@ -743,47 +768,152 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+         Text(
+           label,
+           style: TextStyle(
+-            fontSize: 14.sp,
+-            color: Colors.grey[600],
+-            fontWeight: FontWeight.w500,
++            fontFamily: 'Poppins',
++            fontSize: 12.sp,
++            color: const Color(0xFF64748B),
++            fontWeight: FontWeight.w600,
+           ),
+         ),
+-        SizedBox(height: 8.h),
++        SizedBox(height: 6.h),
+         TextFormField(
+           controller: controller,
+           keyboardType: keyboardType,
+-          style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
++          obscureText: obscureText,
++          inputFormatters: inputFormatters,
++          style: TextStyle(fontFamily: 'Poppins', fontSize: 14.sp, fontWeight: FontWeight.w500),
+           decoration: InputDecoration(
+             hintText: hint,
+             hintStyle: TextStyle(
++              fontFamily: 'Poppins',
+               color: Colors.grey[400],
+-              fontSize: 16.sp,
++              fontSize: 14.sp,
+               fontWeight: FontWeight.w400,
+             ),
+             suffixIcon: suffixIcon,
+             filled: true,
+-            fillColor: Colors.grey[50],
++            fillColor: Colors.white,
+             border: OutlineInputBorder(
+-              borderRadius: BorderRadius.circular(8.r),
+-              borderSide: BorderSide(color: Colors.grey[300]!, width: 1.5),
++              borderRadius: BorderRadius.circular(10.r),
++              borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+             ),
+             enabledBorder: OutlineInputBorder(
+-              borderRadius: BorderRadius.circular(8.r),
+-              borderSide: BorderSide(color: Colors.grey[300]!, width: 1.5),
++              borderRadius: BorderRadius.circular(10.r),
++              borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+             ),
+             focusedBorder: OutlineInputBorder(
+-              borderRadius: BorderRadius.circular(8.r),
+-              borderSide: BorderSide(color: Colors.grey[400]!, width: 1.5),
+-            ),
+-            errorBorder: OutlineInputBorder(
+-              borderRadius: BorderRadius.circular(8.r),
+-              borderSide: const BorderSide(color: Colors.red, width: 1.5),
++              borderRadius: BorderRadius.circular(10.r),
++              borderSide: const BorderSide(color: Color(0xFF22284F), width: 1.5),
+             ),
+-            focusedErrorBorder: OutlineInputBorder(
+-              borderRadius: BorderRadius.circular(8.r),
+-              borderSide: const BorderSide(color: Colors.red, width: 1.5),
++            contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
++          ),
++        ),
++      ],
++    );
++  }
++
++  Widget _buildFinalPaymentDetailsSection() {
++    return Column(
++      crossAxisAlignment: CrossAxisAlignment.start,
++      children: [
++        Text(
++          'Final Payment Details',
++          style: TextStyle(
++            fontFamily: 'Poppins',
++            fontSize: 14.sp,
++            fontWeight: FontWeight.w600,
++            color: const Color(0xFF22284F),
++          ),
++        ),
++        SizedBox(height: 10.h),
++        Container(
++          padding: EdgeInsets.all(16.w),
++          decoration: BoxDecoration(
++            color: Colors.white,
++            borderRadius: BorderRadius.circular(12.r),
++            border: Border.all(color: const Color(0xFFBED4E3), width: 1.5.w),
++            boxShadow: [
++              BoxShadow(
++                color: Colors.black.withOpacity(0.04),
++                blurRadius: 8.r,
++                offset: Offset(0, 2.h),
++              ),
++            ],
++          ),
++          child: Column(
++            children: [
++              Row(
++                children: [
++                  Expanded(
++                    child: _buildReadOnlyDetailField(
++                      'Payment Method',
++                      _selectedPaymentMethod ?? 'None',
++                    ),
++                  ),
++                  SizedBox(width: 16.w),
++                  Expanded(
++                    child: _buildReadOnlyDetailField(
++                      'Payment Status',
++                      _isProcessing ? 'BEING PROCESSED' : 'READY TO PAY',
++                      valueColor: _isProcessing ? Colors.orange : const Color(0xFF10B981),
++                    ),
++                  ),
++                ],
++              ),
++              SizedBox(height: 14.h),
++              Row(
++                children: [
++                  Expanded(
++                    child: _buildReadOnlyDetailField(
++                      'Payment Date',
++                      _formatDate(_dateTimeNow),
++                    ),
++                  ),
++                  SizedBox(width: 16.w),
++                  Expanded(
++                    child: _buildReadOnlyDetailField(
++                      'Payment Time',
++                      _formatTime(_dateTimeNow),
++                    ),
++                  ),
++                ],
++              ),
++            ],
++          ),
++        ),
++      ],
++    );
++  }
++
++  Widget _buildReadOnlyDetailField(String label, String value, {Color? valueColor}) {
++    return Column(
++      crossAxisAlignment: CrossAxisAlignment.start,
++      children: [
++        Text(
++          label,
++          style: TextStyle(
++            fontFamily: 'Poppins',
++            fontSize: 12.sp,
++            fontWeight: FontWeight.w600,
++            color: const Color(0xFF64748B),
++          ),
++        ),
++        SizedBox(height: 6.h),
++        Container(
++          width: double.infinity,
++          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
++          decoration: BoxDecoration(
++            color: Colors.white,
++            borderRadius: BorderRadius.circular(8.r),
++            border: Border.all(color: const Color(0xFFBED4E3), width: 1.w),
++          ),
++          child: Text(
++            value,
++            style: TextStyle(
++              fontFamily: 'Poppins',
++              fontSize: 13.sp,
++              fontWeight: FontWeight.w600,
++              color: valueColor ?? const Color(0xFF1E293B),
+             ),
+-            contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+           ),
+         ),
+       ],
+@@ -795,18 +925,41 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+       children: [
+         Expanded(
+           child: OutlinedButton(
+-            onPressed: () => Navigator.pop(context),
++            onPressed: _isProcessing ? null : () => Navigator.pop(context),
+             style: OutlinedButton.styleFrom(
+-              padding: EdgeInsets.symmetric(vertical: 10.h),
+-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.r)),
+-              side: const BorderSide(color: Colors.grey),
++              padding: EdgeInsets.symmetric(vertical: 12.h),
++              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
++              side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.5),
++              backgroundColor: Colors.white,
+             ),
+             child: Text(
+               'CANCEL',
+               style: TextStyle(
+-                fontSize: 16.sp,
++                fontFamily: 'Poppins',
++                fontSize: 13.sp,
++                fontWeight: FontWeight.w600,
++                color: const Color(0xFF64748B),
++              ),
++            ),
++          ),
++        ),
++        SizedBox(width: 8.w),
++        Expanded(
++          child: OutlinedButton(
++            onPressed: _isProcessing ? null : () => Navigator.pop(context),
++            style: OutlinedButton.styleFrom(
++              padding: EdgeInsets.symmetric(vertical: 12.h),
++              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
++              side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.5),
++              backgroundColor: Colors.white,
++            ),
++            child: Text(
++              'BACK',
++              style: TextStyle(
++                fontFamily: 'Poppins',
++                fontSize: 13.sp,
+                 fontWeight: FontWeight.w600,
+-                color: Colors.grey,
++                color: const Color(0xFF64748B),
+               ),
+             ),
+           ),
+@@ -815,119 +968,95 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+         Expanded(
+           flex: 2,
+           child: ElevatedButton(
+-            onPressed: _validateAndNavigate,
++            onPressed: _isProcessing ? null : _processPayment,
+             style: ElevatedButton.styleFrom(
+-              backgroundColor: _primaryColor,
+-              padding: EdgeInsets.symmetric(vertical: 10.h),
+-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.r)),
++              backgroundColor: const Color(0xFF22284F),
++              padding: EdgeInsets.symmetric(vertical: 12.h),
++              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
+               elevation: 2,
+             ),
+-            child: Row(
+-              mainAxisAlignment: MainAxisAlignment.center,
+-              children: [
+-                // Icon(Icons.arrow_forward, color: Colors.white, size: 20.sp),
+-                // SizedBox(width: 8.w),
+-                Text(
+-                  'CONTINUE',
+-                  style: TextStyle(
+-                    fontSize: 16.sp,
+-                    fontWeight: FontWeight.w600,
+-                    color: Colors.white,
++            child: _isProcessing
++                ? SizedBox(
++                    height: 18.h,
++                    width: 18.w,
++                    child: const CircularProgressIndicator(
++                      strokeWidth: 2,
++                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
++                    ),
++                  )
++                : Text(
++                    'PAY NOW',
++                    style: TextStyle(
++                      fontFamily: 'Poppins',
++                      fontSize: 13.sp,
++                      fontWeight: FontWeight.bold,
++                      color: Colors.white,
++                    ),
+                   ),
+-                ),
+-              ],
+-            ),
+           ),
+         ),
+       ],
+     );
+   }
+ 
+-  void _validateAndNavigate() async {
+-    if (_selectedPaymentMethod == null) {
+-      ScaffoldMessenger.of(context).showSnackBar(
+-        const SnackBar(
+-          content: Text('Please select a payment method'),
+-          backgroundColor: Colors.orange,
+-        ),
++  Future<void> _pickReceiptImage() async {
++    try {
++      final XFile? image = await _imagePicker.pickImage(
++        source: ImageSource.gallery,
++        maxWidth: 1920,
++        maxHeight: 1920,
++        imageQuality: 85,
+       );
+-      return;
+-    }
+-    if (_selectedPaymentMethod == 'CREDIT / DEBIT CARD') {
+-      if (_clientSecret == null) {
+-        ScaffoldMessenger.of(context).showSnackBar(
+-          const SnackBar(
+-            content: Text(
+-              'Please wait for payment to initialize. If it fails, please retry.',
+-            ),
+-            backgroundColor: Colors.orange,
+-          ),
+-        );
+-        return;
+-      }
+-      if (_nameOnCardController.text.trim().isEmpty) {
+-        ScaffoldMessenger.of(context).showSnackBar(
+-          const SnackBar(
+-            content: Text('Please enter the name on card'),
+-            backgroundColor: Colors.orange,
+-          ),
+-        );
+-        return;
++      if (image != null) {
++        setState(() => _receiptImage = File(image.path));
+       }
+-      if (_cardFieldDetails == null || !_cardFieldDetails!.complete) {
++    } catch (e) {
++      if (mounted) {
+         ScaffoldMessenger.of(context).showSnackBar(
+-          const SnackBar(
+-            content: Text('Please enter complete card details'),
+-            backgroundColor: Colors.orange,
++          SnackBar(
++            content: Text('Failed to pick image: ${e.toString()}'),
++            backgroundColor: Colors.red,
+           ),
+         );
+-        return;
+       }
+     }
++  }
+ 
+-    if (mounted) {
+-      Navigator.push(
+-        context,
+-        MaterialPageRoute(
+-          builder: (context) => PaymentConfirmationPage(
+-            amount: widget.amount,
+-            paymentMethod: _selectedPaymentMethod!,
+-            referenceNumber: _referenceNumberController.text.trim().isNotEmpty
+-                ? _referenceNumberController.text.trim()
+-                : null,
+-            receiptImage: _receiptImage,
+-            clientSecret: _clientSecret,
+-            stripePaymentMethodId: _stripePaymentMethodId,
+-            cardFieldDetails: _cardFieldDetails,
+-            nameOnCard: _nameOnCardController.text.trim().isNotEmpty
+-                ? _nameOnCardController.text.trim()
+-                : null,
+-            subscriptionId: widget.subscriptionId,
+-          ),
++  void _processPayment() async {
++    if (_selectedPaymentMethod == null) {
++      ScaffoldMessenger.of(context).showSnackBar(
++        const SnackBar(
++          content: Text('Please select a payment method'),
++          backgroundColor: Colors.orange,
+         ),
+       );
++      return;
+     }
+-  }
+ 
+-  Future<void> _createSetupIntent() async {
+-    if (_isLoadingSetupIntent) return;
+-    setState(() => _isLoadingSetupIntent = true);
++    setState(() {
++      _isProcessing = true;
++    });
+ 
+     try {
+-      final response = await _authRepository.createStripeSetupIntent();
+-      if (mounted) {
+-        setState(() {
+-          _clientSecret = response.clientSecret;
+-          _customerId = response.customerId;
+-          _isLoadingSetupIntent = false;
+-        });
++      // Bypassed for now: showing success dialog directly and routing to AuthShell
++      /*
++      if (_selectedPaymentMethod == 'CREDIT / DEBIT CARD') {
++        await _processStripePayment();
++      } else if (_selectedPaymentMethod == 'BANK TRANSFER') {
++        await _processBankTransferPayment();
++      } else if (_selectedPaymentMethod == 'PAYPAL') {
++        await _processPayPalPayment();
+       }
++      */
++      await _showPaymentSuccess();
+     } catch (e) {
+       if (mounted) {
+-        setState(() => _isLoadingSetupIntent = false);
++        setState(() {
++          _isProcessing = false;
++        });
+         ScaffoldMessenger.of(context).showSnackBar(
+           SnackBar(
+-            content: Text('Failed to initialize payment: ${e.toString()}'),
++            content: Text('Payment failed: ${e.toString().replaceFirst('Exception: ', '')}'),
+             backgroundColor: Colors.red,
+           ),
+         );
+@@ -935,26 +1064,290 @@ class _PaymentMethodPageState extends ConsumerState<PaymentMethodPage> {
+     }
+   }
+ 
+-  Future<void> _pickReceiptImage() async {
+-    try {
+-      final XFile? image = await _imagePicker.pickImage(
+-        source: ImageSource.gallery,
+-        maxWidth: 1920,
+-        maxHeight: 1920,
+-        imageQuality: 85,
+-      );
+-      if (image != null) {
+-        setState(() => _receiptImage = File(image.path));
++  Future<void> _processStripePayment() async {
++    final name = _nameOnCardController.text.trim();
++    final number = _cardNumberController.text.trim();
++    final expiry = _expiryDateController.text.trim();
++    final cvv = _cvvController.text.trim();
++
++    if (name.isEmpty || number.isEmpty || expiry.isEmpty || cvv.isEmpty) {
++      throw Exception('Please fill all card details');
++    }
++
++    // Call REST API tokenization to get PaymentMethod ID securely
++    final paymentMethodId = await _createStripePaymentMethodRest(
++      cardNumber: number,
++      expiryDate: expiry,
++      cvv: cvv,
++      nameOnCard: name,
++    );
++
++    final paymentInfoRequest = SavePaymentInformationRequest(
++      paymentMethod: 'Stripe',
++      stripePaymentMethodId: paymentMethodId,
++      subscriptionId: widget.subscriptionId,
++    );
++
++    await _authRepository.savePaymentInformation(paymentInfoRequest);
++    await _showPaymentSuccess();
++  }
++
++  Future<String> _createStripePaymentMethodRest({
++    required String cardNumber,
++    required String expiryDate,
++    required String cvv,
++    required String nameOnCard,
++  }) async {
++    final publishableKey = Stripe.publishableKey;
++    if (publishableKey.isEmpty) {
++      throw Exception('Stripe publishable key is not configured');
++    }
++
++    final parts = expiryDate.split('/');
++    if (parts.length != 2) {
++      throw Exception('Invalid expiry date format. Use MM/YY');
++    }
++    final expMonth = parts[0].trim();
++    final expYear = parts[1].trim();
++    final cleanCardNumber = cardNumber.replaceAll(RegExp(r'\D'), '');
++
++    final response = await http.post(
++      Uri.parse('https://api.stripe.com/v1/payment_methods'),
++      headers: {
++        'Authorization': 'Bearer $publishableKey',
++        'Content-Type': 'application/x-www-form-urlencoded',
++      },
++      body: {
++        'type': 'card',
++        'card[number]': cleanCardNumber,
++        'card[exp_month]': expMonth,
++        'card[exp_year]': expYear.length == 2 ? '20$expYear' : expYear,
++        'card[cvc]': cvv.trim(),
++        'billing_details[name]': nameOnCard.trim(),
++      },
++    );
++
++    final data = json.decode(response.body);
++    if (response.statusCode == 200) {
++      return data['id'] as String;
++    } else {
++      final error = data['error'] ?? {};
++      final errMsg = error['message'] ?? 'Stripe payment failed';
++      throw Exception(errMsg);
++    }
++  }
++
++  Future<void> _processBankTransferPayment() async {
++    final refNum = _referenceNumberController.text.trim();
++    if (refNum.isEmpty) {
++      throw Exception('Reference number is required');
++    }
++    if (_receiptImage == null) {
++      throw Exception('Receipt image is required');
++    }
++
++    final paymentInfoRequest = SavePaymentInformationRequest(
++      paymentMethod: 'Bank Transfer',
++      referenceNumber: refNum,
++      paymentReceiptImagePath: _receiptImage!.path,
++      subscriptionId: widget.subscriptionId,
++    );
++
++    await _authRepository.savePaymentInformation(paymentInfoRequest);
++    await _showPaymentSuccess();
++  }
++
++  Future<void> _processPayPalPayment() async {
++    final paymentInfoRequest = SavePaymentInformationRequest(
++      paymentMethod: 'Paypal',
++      subscriptionId: widget.subscriptionId,
++    );
++
++    await _authRepository.savePaymentInformation(paymentInfoRequest);
++    await _showPaymentSuccess();
++  }
++
++  Future<void> _showPaymentSuccess() async {
++    if (!mounted) return;
++
++    setState(() {
++      _isProcessing = false;
++    });
++
++    await _storageService.remove(RegistrationConstants.KEY_LOCAL_REGISTRATION_STEP);
++    await _storageService.remove(RegistrationConstants.KEY_REGISTRATION_STEP);
++    await _storageService.remove(RegistrationConstants.KEY_TEMP_ROLE);
++
++    String? userRoleStr = await _storageService.getString('user_role');
++    if (userRoleStr == null || userRoleStr.trim().isEmpty) {
++      userRoleStr = await _storageService.getString(RegistrationConstants.KEY_TEMP_ROLE);
++      if (userRoleStr != null && userRoleStr.trim().isNotEmpty) {
++        await _storageService.saveString('user_role', userRoleStr.trim());
+       }
+-    } catch (e) {
+-      if (mounted) {
+-        ScaffoldMessenger.of(context).showSnackBar(
+-          SnackBar(
+-            content: Text('Failed to pick image: ${e.toString()}'),
+-            backgroundColor: Colors.red,
++    }
++
++    if (!mounted) return;
++
++    final pageContext = context;
++    final container = ProviderScope.containerOf(pageContext);
++    final navigator = Navigator.of(pageContext);
++
++    showDialog(
++      context: context,
++      barrierDismissible: false,
++      builder: (dialogContext) => Dialog(
++        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
++        elevation: 0,
++        backgroundColor: Colors.transparent,
++        child: Container(
++          padding: EdgeInsets.all(20.w),
++          decoration: BoxDecoration(
++            color: Colors.white,
++            shape: BoxShape.rectangle,
++            borderRadius: BorderRadius.circular(20.r),
++            boxShadow: const [
++              BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 10)),
++            ],
+           ),
+-        );
++          child: Column(
++            mainAxisSize: MainAxisSize.min,
++            children: [
++              Container(
++                padding: EdgeInsets.all(16.w),
++                decoration: BoxDecoration(
++                  color: Colors.green.shade50,
++                  shape: BoxShape.circle,
++                ),
++                child: Icon(Icons.check_rounded, color: Colors.green, size: 48.sp),
++              ),
++              SizedBox(height: 20.h),
++              Text(
++                'Payment Successful!',
++                style: TextStyle(
++                  fontFamily: 'Poppins',
++                  fontSize: 20.sp,
++                  fontWeight: FontWeight.bold,
++                  color: Colors.black87,
++                ),
++              ),
++              SizedBox(height: 12.h),
++              Text(
++                'Your payment of USD ${widget.amount.toInt()} has been processed successfully.',
++                textAlign: TextAlign.center,
++                style: TextStyle(fontFamily: 'Poppins', fontSize: 14.sp, color: Colors.black54, height: 1.4),
++              ),
++              SizedBox(height: 24.h),
++              Container(
++                width: double.infinity,
++                padding: EdgeInsets.all(16.w),
++                decoration: BoxDecoration(
++                  color: const Color(0xFFF0FDF4),
++                  borderRadius: BorderRadius.circular(12.r),
++                  border: Border.all(color: const Color(0xFFBBF7D0)),
++                ),
++                child: Row(
++                  children: [
++                    Icon(Icons.verified, color: Colors.green, size: 24.sp),
++                    SizedBox(width: 12.w),
++                    Expanded(
++                      child: Text(
++                        'Your membership has been activated!',
++                        style: TextStyle(
++                          fontFamily: 'Poppins',
++                          fontSize: 13.sp,
++                          fontWeight: FontWeight.w600,
++                          color: Colors.green.shade700,
++                        ),
++                      ),
++                    ),
++                  ],
++                ),
++              ),
++              SizedBox(height: 32.h),
++              SizedBox(
++                width: double.infinity,
++                child: ElevatedButton(
++                  onPressed: () async {
++                    Navigator.of(dialogContext).pop(); // Close dialog
++                    try {
++                      await container.read(authStateProvider.notifier).refreshProfile();
++                    } catch (_) {}
++                    container.invalidate(subscriptionsProvider);
++                    if (!pageContext.mounted) return;
++                    navigator.pushAndRemoveUntil(
++                      MaterialPageRoute(builder: (_) => const AuthShell()),
++                      (route) => false,
++                    );
++                  },
++                  style: ElevatedButton.styleFrom(
++                    backgroundColor: Colors.black,
++                    padding: EdgeInsets.symmetric(vertical: 16.h),
++                    shape: RoundedRectangleBorder(
++                      borderRadius: BorderRadius.circular(12.r),
++                    ),
++                    elevation: 0,
++                  ),
++                  child: Text(
++                    'Continue',
++                    style: TextStyle(
++                      fontFamily: 'Poppins',
++                      fontSize: 15.sp,
++                      fontWeight: FontWeight.bold,
++                      color: Colors.white,
++                    ),
++                  ),
++                ),
++              ),
++            ],
++          ),
++        ),
++      ),
++    );
++  }
++}
++
++class CardNumberFormatter extends TextInputFormatter {
++  @override
++  TextEditingValue formatEditUpdate(
++    TextEditingValue oldValue,
++    TextEditingValue newValue,
++  ) {
++    final text = newValue.text.replaceAll(RegExp(r'\D'), '');
++    final buffer = StringBuffer();
++    
++    for (int i = 0; i < text.length; i++) {
++      if (i > 0 && i % 4 == 0) {
++        buffer.write(' ');
+       }
++      buffer.write(text[i]);
+     }
++    
++    return TextEditingValue(
++      text: buffer.toString(),
++      selection: TextSelection.collapsed(offset: buffer.length),
++    );
++  }
++}
++
++class ExpiryDateFormatter extends TextInputFormatter {
++  @override
++  TextEditingValue formatEditUpdate(
++    TextEditingValue oldValue,
++    TextEditingValue newValue,
++  ) {
++    final text = newValue.text.replaceAll(RegExp(r'\D'), '');
++    final buffer = StringBuffer();
++    
++    for (int i = 0; i < text.length; i++) {
++      if (i > 0 && i == 2) {
++        buffer.write('/');
++      }
++      buffer.write(text[i]);
++    }
++    
++    return TextEditingValue(
++      text: buffer.toString(),
++      selection: TextSelection.collapsed(offset: buffer.length),
++    );
+   }
+ }

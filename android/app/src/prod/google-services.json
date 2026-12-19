@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "914885005639",
+    "project_id": "usc-production",
+    "storage_bucket": "usc-production.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:914885005639:android:a4b985bfe0959f89dc3c62",
+        "android_client_info": {
+          "package_name": "com.usc.prod"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBkE9yo6jakjE8LEHKNHcbTAX7rKGk0abI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
