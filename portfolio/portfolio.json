@@ -144,7 +144,7 @@
     "images/profile-profile-tab.webp": "The primary profile tab displaying user identity, role badge, contact information, and editable account details. Tailored per role across Member, Club, Coach, Corporate, Merchandiser, and Freelancer.",
     "images/profile-preferred-club.webp": "The preferred club tab within the user profile for managing home clubs and favorite venues. Speeds up repeat court bookings and personalized club recommendations.",
     "images/profile-branches.webp": "The club or corporate branches management tab listing associated facility locations and branch details. Enables multi-location organizations to manage all venues from one profile.",
-    "images/profile-services.webp": "The services tab within Coach and Freelancer profiles detailing offered coaching, repair, or tournament services. Lets clients review capabilities and pricing.",
+    "images/profile-services.webp": "The Privilege sub-tab services view inside the profile Subscriptions tab detailing included privilege benefits and member services. Works alongside the Free and Privilege plan views to compare subscription perks.",
     "images/profile-employer-detail.webp": "The employer details tab used by Corporate members and linked dependents to view organization sponsorship and affiliation info. Connects employee accounts to corporate billing.",
     "images/profile-subscriptions.webp": "The subscriptions tab displaying active membership plans, billing cycles, and renewal status. Lets users manage their ongoing Smart Sports or club memberships.",
     "images/profile-subscriptions-2.webp": "The expanded membership subscription details view comparing plan benefits, pricing tiers, and upgrade options. Supports seamless plan changes within the profile module.",
@@ -305,100 +305,46 @@
     {
       "title": "Add & Edit Court",
       "images": [
-        "images/add-edit-court.webp"
-      ],
-      "description": "The create and edit court form used by Club accounts to configure court names, sports, and facility attributes. Validates court details before saving to the club's active roster."
-    },
-    {
-      "title": "Add & Edit Court Schedule",
-      "images": [
-        "images/add-edit-court-schedule.webp"
-      ],
-      "description": "The court schedule configuration screen where clubs define operating hours, recurring time blocks, and slot intervals. Feeds directly into the booking engine for player reservations."
-    },
-    {
-      "title": "Add & Edit Court Billing",
-      "images": [
+        "images/add-edit-court.webp",
+        "images/add-edit-court-schedule.webp",
         "images/add-edit-court-billing.webp"
       ],
-      "description": "The court billing and pricing setup screen allowing clubs to configure hourly rates, privilege pricing, and fee rules per court. Integrates with booking checkout calculations."
+      "description": "The unified court setup and editing screen for Club accounts covering court details, operating schedules, and billing rules. Clubs configure court names, sports, recurring slot intervals, hourly rates, and privilege pricing in one flow that feeds directly into the booking and checkout engine."
     },
     {
-      "title": "Add Booking Flow",
+      "title": "Add Booking & Club Selection",
       "images": [
-        "images/add-booking.webp"
-      ],
-      "description": "The interactive booking initiation screen guiding users through club, sport, date, and slot selection. Uses BookingController and step indicators to streamline court reservations."
-    },
-    {
-      "title": "Booking — Club Selection",
-      "images": [
+        "images/add-booking.webp",
         "images/add-booking-club-list.webp"
       ],
-      "description": "The club selection step inside the add-booking flow featuring searchable club cards and distance info. Lets users pick their preferred venue before choosing a date and court."
+      "description": "The interactive booking initiation screen where users start a court reservation and browse searchable club cards with distance info. Powered by BookingController and step indicators to streamline venue selection before picking a date and slots."
     },
     {
-      "title": "Booking — Date Selection",
+      "title": "Booking — Date & Slot Selection",
       "images": [
-        "images/add-booking-select-date.webp"
-      ],
-      "description": "The date selection view in the booking flow allowing users to pick single or multi-day reservation dates. Dynamically loads available court slots for the chosen date."
-    },
-    {
-      "title": "Select Slots",
-      "images": [
+        "images/add-booking-select-date.webp",
         "images/select-slots.webp"
       ],
-      "description": "The court slot selection grid displaying available general and privilege time slots for a chosen date. Supports selecting multiple slots while tracking real-time availability."
+      "description": "The date and court slot selection screen in the booking flow where users pick single or multi-day reservation dates and choose from available general and privilege time slots in real time."
     },
     {
-      "title": "Selected Slots Summary",
+      "title": "Selected, Customized & Unavailable Slots",
       "images": [
-        "images/selected-slots.webp"
-      ],
-      "description": "The selected slots summary view showing chosen court times, duration, and calculated pricing alongside a live reservation countdown timer. Prepares the booking for final review and Stripe checkout."
-    },
-    {
-      "title": "Customize Slots",
-      "images": [
-        "images/add-booking-customize-slots.webp"
-      ],
-      "description": "The customized slot configuration dialog and view for tailoring recurring or custom-length court reservations. Gives users and clubs flexible control over non-standard booking intervals."
-    },
-    {
-      "title": "Unavailable Slots",
-      "images": [
+        "images/selected-slots.webp",
+        "images/add-booking-customize-slots.webp",
         "images/unavailable-slots.webp"
       ],
-      "description": "The unavailable slots state clearly indicating booked, blocked, or expired court time windows. Prevents double-booking and guides users toward open alternative times."
+      "description": "The slot management and review states within the booking screen showing selected court times with pricing and a live reservation countdown timer, custom/recurring slot configuration, and clearly marked unavailable or booked time windows."
     },
     {
       "title": "My Bookings",
       "images": [
-        "images/my-bookings.webp"
-      ],
-      "description": "The My Bookings management screen listing upcoming and active court reservations with status badges and quick actions. Supports viewing booking details, cancellations, and calendar filtering."
-    },
-    {
-      "title": "Collaborative Bookings",
-      "images": [
-        "images/my-bookings-collaboration.webp"
-      ],
-      "description": "The collaborative bookings view displaying shared reservations and co-player invitations. Allows members and teams to coordinate group court sessions."
-    },
-    {
-      "title": "Archived Bookings",
-      "images": [
-        "images/my-bookings-archived.webp"
-      ],
-      "description": "The archived bookings tab showing past and completed court reservations for reference and record-keeping. Keeps the active bookings list clean while preserving history."
-    },
-    {
-      "title": "Empty Bookings State",
-      "images": [
+        "images/my-bookings.webp",
+        "images/my-bookings-collaboration.webp",
+        "images/my-bookings-archived.webp",
         "images/my-bookings-empty.webp"
       ],
-      "description": "The empty bookings state displayed when a user has no reservations matching the current filter. Provides a clear prompt and call to action to book a new court."
+      "description": "The My Bookings management screen covering active and upcoming court reservations, collaborative/shared co-player bookings, archived past bookings, and the empty-state prompt when no reservations match the active filter."
     },
     {
       "title": "Payment Method",
@@ -415,18 +361,12 @@
       "description": "The booking checkout and payment details breakdown showing slot costs, platform fees, taxes, and total payable amount. Connects directly to Stripe payment confirmation."
     },
     {
-      "title": "Transactions History",
+      "title": "Transactions & Expenses",
       "images": [
-        "images/transactions.webp"
-      ],
-      "description": "The transactions history screen displaying incoming and outgoing payments across bookings, orders, and memberships. Filters records by date, status, and transaction type."
-    },
-    {
-      "title": "Transactions — Expenses",
-      "images": [
+        "images/transactions.webp",
         "images/transactions-expenses.webp"
       ],
-      "description": "The expenses and payout breakdown view within transactions tracking court fees, coaching costs, and service charges. Gives users transparent financial visibility."
+      "description": "The transactions and expenses screen displaying incoming and outgoing payments across bookings, orders, and memberships alongside detailed court fee, coaching, and service charge breakdowns with date, status, and type filters."
     },
     {
       "title": "Profile Overview",
@@ -450,13 +390,6 @@
       "description": "The club or corporate branches management tab listing associated facility locations and branch details. Enables multi-location organizations to manage all venues from one profile."
     },
     {
-      "title": "Profile — Services",
-      "images": [
-        "images/profile-services.webp"
-      ],
-      "description": "The services tab within Coach and Freelancer profiles detailing offered coaching, repair, or tournament services. Lets clients review capabilities and pricing."
-    },
-    {
       "title": "Profile — Employer Details",
       "images": [
         "images/profile-employer-detail.webp"
@@ -464,12 +397,13 @@
       "description": "The employer details tab used by Corporate members and linked dependents to view organization sponsorship and affiliation info. Connects employee accounts to corporate billing."
     },
     {
-      "title": "Profile — Subscriptions",
+      "title": "Profile — Subscriptions (Free & Privilege)",
       "images": [
         "images/profile-subscriptions.webp",
-        "images/profile-subscriptions-2.webp"
+        "images/profile-subscriptions-2.webp",
+        "images/profile-services.webp"
       ],
-      "description": "The membership subscriptions section displaying active plans, billing cycles, renewal status, and detailed plan benefits for comparing and upgrading Smart Sports or club memberships."
+      "description": "The profile Subscriptions tab featuring both Free and Privilege sub-tabs. Displays active free-tier membership details alongside privilege plans, billing cycles, included services, and plan benefits for comparing and upgrading memberships."
     },
     {
       "title": "Profile — Financials",
