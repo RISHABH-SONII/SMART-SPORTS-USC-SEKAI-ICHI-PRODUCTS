@@ -1,7 +1,6 @@
-<<<<<<< HEAD
-# SmartSports-USC-SEKAI-ICHI-PRODUCTS-
+# SmartSports-USC-SEKAI-ICHI-PRODUCTS
 A multi-role Flutter sports management application featuring court bookings, club management, coach services, event management, payments, and real-time updates with Clean Architecture.
-=======
+
 <div align="center">
 
 <img src="assets/images/logo_round.png" alt="Smart Sports" width="140" />
@@ -148,4 +147,3 @@ lib/
 <div align="center">
   <sub>Built with Flutter &amp; Riverpod • Version <code>1.0.1+65</code></sub>
 </div>
->>>>>>> phase1
