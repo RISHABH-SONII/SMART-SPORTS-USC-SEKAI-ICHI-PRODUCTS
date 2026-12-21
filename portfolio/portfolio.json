@@ -156,6 +156,371 @@
     "images/general-setting.webp": "The general settings screen providing password management, notification preferences, About Us, Terms of Service, and app version details. Ensures consistent account controls across all roles.",
     "images/team-definition.webp": "The team definition and About screen highlighting the Sakiichi - Mirai project team, roles, and platform mission. Provides transparency into the creators behind Smart Sports."
   },
+  "galleryGroups": [
+    {
+      "title": "Brand Cover",
+      "images": [
+        "images/cover.webp"
+      ],
+      "description": "The Smart Sports brand showcase and app overview featuring the circular Smart Sports emblem and multi-role sports ecosystem identity. Highlights the unified platform connecting members, clubs, coaches, corporate accounts, merchandisers, and freelancers."
+    },
+    {
+      "title": "Splash & Launch Flow",
+      "images": [
+        "images/splash.webp",
+        "images/splash-2.webp"
+      ],
+      "description": "The multi-stage app launch and splash sequence displayed while Firebase, device info, storage services, and Riverpod providers initialize. Showcases the Smart Sports branding before transitioning into onboarding or the authenticated role-specific dashboard."
+    },
+    {
+      "title": "Sign In",
+      "images": [
+        "images/sign-in.webp"
+      ],
+      "description": "The authentication sign-in screen supporting email/password login, validation, and password recovery navigation. Routes authenticated users directly to their role-specific dashboard via RoleNavigationManager."
+    },
+    {
+      "title": "Role-Based Sign Up",
+      "images": [
+        "images/sign-up.webp",
+        "images/sign-up-2.webp"
+      ],
+      "description": "The multi-step registration flow where new users select their account type across Member, Club, Coach, Corporate, Merchandiser, or Freelancer and enter role-specific organization and contact details. Validates inputs before creating the account and proceeding to membership or payment setup."
+    },
+    {
+      "title": "Home Dashboard",
+      "images": [
+        "images/home-dashboard.webp"
+      ],
+      "description": "The main Smart Sports home and landing dashboard combining quick-access sports sections, nearby clubs, coaches, and equipment highlights. Adapts dynamically based on the signed-in user's role and Riverpod state."
+    },
+    {
+      "title": "Home — Nearby Clubs Discovery",
+      "images": [
+        "images/home-clubs.webp",
+        "images/home-clubs-2.webp"
+      ],
+      "description": "The home screen's nearby clubs discovery feed powered by geolocation and Google Maps integration. Displays partner club cards with distance, location details, and quick navigation to venue profiles and available courts."
+    },
+    {
+      "title": "Home — Featured Coaches",
+      "images": [
+        "images/home-coaches.webp"
+      ],
+      "description": "The featured coaches section on the home screen showcasing registered coaches and their specialties. Enables members and clubs to browse coaching talent and view booking availability."
+    },
+    {
+      "title": "Home — Sports Equipment",
+      "images": [
+        "images/home-equipment.webp"
+      ],
+      "description": "The sports equipment categories showcase on the home screen featuring badminton, shoes, bags, balls, and training gear. Connects users to merchandiser listings and equipment requests."
+    },
+    {
+      "title": "Home — Global & Regional Reach",
+      "images": [
+        "images/home-countries-reach.webp",
+        "images/home-contries-reach-2.webp",
+        "images/home-countries-reach-3.webp"
+      ],
+      "description": "The multi-part countries reach showcase on the landing screen highlighting Smart Sports' international club coverage and regional distribution. Helps users explore supported countries and local sports communities."
+    },
+    {
+      "title": "Member Navigation Menu",
+      "images": [
+        "images/member-menu.webp"
+      ],
+      "description": "The role-specific navigation drawer for Member accounts built with RoleSidebar and RoleSidebarTheme. Provides one-tap access to court bookings, clubs, events, sponsorships, referrals, transactions, and settings."
+    },
+    {
+      "title": "Club Navigation Menu",
+      "images": [
+        "images/club-menu.webp"
+      ],
+      "description": "The role-specific navigation drawer for Club accounts tailored for facility operators. Surfaces court & schedule management, club bookings, events, orders, sponsorships, users, and financial transactions."
+    },
+    {
+      "title": "Coach Navigation Menu",
+      "images": [
+        "images/coach-menu.webp"
+      ],
+      "description": "The role-specific navigation drawer for Coach accounts. Organizes personal coaching bookings, nearby clubs, events, equipment orders, sponsorships, referrals, and transaction history."
+    },
+    {
+      "title": "Corporate Navigation Menu",
+      "images": [
+        "images/corporate-menu.webp"
+      ],
+      "description": "The role-specific navigation drawer for Corporate accounts managing employee sports benefits. Includes employee/user approvals, club bookings, events, sponsorships, referrals, and corporate billing."
+    },
+    {
+      "title": "Merchandiser Navigation Menu",
+      "images": [
+        "images/merchandiser-menu.webp"
+      ],
+      "description": "The role-specific navigation drawer for Merchandiser accounts. Centralizes product inventory, order fulfillment, sponsorships, bookings, clubs, referrals, and transaction tracking."
+    },
+    {
+      "title": "Freelancer Navigation Menu",
+      "images": [
+        "images/freelancer-menu.webp"
+      ],
+      "description": "The role-specific navigation drawer for Freelancer accounts offering sports and equipment services. Links to service requests, event/tournament workflows, membership plans, bookings, and transactions."
+    },
+    {
+      "title": "All Clubs Directory",
+      "images": [
+        "images/all-clubs.webp"
+      ],
+      "description": "The full clubs directory screen with search, filtering, and favorite toggling powered by ClubsProvider. Lets users explore all registered sports clubs and open detailed venue pages."
+    },
+    {
+      "title": "Players Using Club",
+      "images": [
+        "images/players-using-club.webp"
+      ],
+      "description": "The club players directory view displaying members and athletes associated with a selected club. Helps club managers and coaches track active players using the facility."
+    },
+    {
+      "title": "Court Overview",
+      "images": [
+        "images/court.webp"
+      ],
+      "description": "The courts listing and detail view showing individual courts, surface/sport types, and availability status. Serves as the entry point for managing court schedules or starting a booking."
+    },
+    {
+      "title": "Available Courts",
+      "images": [
+        "images/available.webp"
+      ],
+      "description": "The court availability overview highlighting open courts and ready-to-book time windows. Helps players and club staff quickly identify free slots across facilities."
+    },
+    {
+      "title": "Court Booking Status",
+      "images": [
+        "images/court-booking-status.webp"
+      ],
+      "description": "The court booking status screen tracking real-time slot occupancy and reservation states. Gives club operators and players immediate visibility into confirmed, pending, and available courts."
+    },
+    {
+      "title": "Add & Edit Court",
+      "images": [
+        "images/add-edit-court.webp"
+      ],
+      "description": "The create and edit court form used by Club accounts to configure court names, sports, and facility attributes. Validates court details before saving to the club's active roster."
+    },
+    {
+      "title": "Add & Edit Court Schedule",
+      "images": [
+        "images/add-edit-court-schedule.webp"
+      ],
+      "description": "The court schedule configuration screen where clubs define operating hours, recurring time blocks, and slot intervals. Feeds directly into the booking engine for player reservations."
+    },
+    {
+      "title": "Add & Edit Court Billing",
+      "images": [
+        "images/add-edit-court-billing.webp"
+      ],
+      "description": "The court billing and pricing setup screen allowing clubs to configure hourly rates, privilege pricing, and fee rules per court. Integrates with booking checkout calculations."
+    },
+    {
+      "title": "Add Booking Flow",
+      "images": [
+        "images/add-booking.webp"
+      ],
+      "description": "The interactive booking initiation screen guiding users through club, sport, date, and slot selection. Uses BookingController and step indicators to streamline court reservations."
+    },
+    {
+      "title": "Booking — Club Selection",
+      "images": [
+        "images/add-booking-club-list.webp"
+      ],
+      "description": "The club selection step inside the add-booking flow featuring searchable club cards and distance info. Lets users pick their preferred venue before choosing a date and court."
+    },
+    {
+      "title": "Booking — Date Selection",
+      "images": [
+        "images/add-booking-select-date.webp"
+      ],
+      "description": "The date selection view in the booking flow allowing users to pick single or multi-day reservation dates. Dynamically loads available court slots for the chosen date."
+    },
+    {
+      "title": "Select Slots",
+      "images": [
+        "images/select-slots.webp"
+      ],
+      "description": "The court slot selection grid displaying available general and privilege time slots for a chosen date. Supports selecting multiple slots while tracking real-time availability."
+    },
+    {
+      "title": "Selected Slots Summary",
+      "images": [
+        "images/selected-slots.webp"
+      ],
+      "description": "The selected slots summary view showing chosen court times, duration, and calculated pricing alongside a live reservation countdown timer. Prepares the booking for final review and Stripe checkout."
+    },
+    {
+      "title": "Customize Slots",
+      "images": [
+        "images/add-booking-customize-slots.webp"
+      ],
+      "description": "The customized slot configuration dialog and view for tailoring recurring or custom-length court reservations. Gives users and clubs flexible control over non-standard booking intervals."
+    },
+    {
+      "title": "Unavailable Slots",
+      "images": [
+        "images/unavailable-slots.webp"
+      ],
+      "description": "The unavailable slots state clearly indicating booked, blocked, or expired court time windows. Prevents double-booking and guides users toward open alternative times."
+    },
+    {
+      "title": "My Bookings",
+      "images": [
+        "images/my-bookings.webp"
+      ],
+      "description": "The My Bookings management screen listing upcoming and active court reservations with status badges and quick actions. Supports viewing booking details, cancellations, and calendar filtering."
+    },
+    {
+      "title": "Collaborative Bookings",
+      "images": [
+        "images/my-bookings-collaboration.webp"
+      ],
+      "description": "The collaborative bookings view displaying shared reservations and co-player invitations. Allows members and teams to coordinate group court sessions."
+    },
+    {
+      "title": "Archived Bookings",
+      "images": [
+        "images/my-bookings-archived.webp"
+      ],
+      "description": "The archived bookings tab showing past and completed court reservations for reference and record-keeping. Keeps the active bookings list clean while preserving history."
+    },
+    {
+      "title": "Empty Bookings State",
+      "images": [
+        "images/my-bookings-empty.webp"
+      ],
+      "description": "The empty bookings state displayed when a user has no reservations matching the current filter. Provides a clear prompt and call to action to book a new court."
+    },
+    {
+      "title": "Payment Method",
+      "images": [
+        "images/payment-method.webp"
+      ],
+      "description": "The payment method selection screen integrated with flutter_stripe for card and digital checkout. Supports saved payment methods and secure transaction setup."
+    },
+    {
+      "title": "Payment Details",
+      "images": [
+        "images/payment-details.webp"
+      ],
+      "description": "The booking checkout and payment details breakdown showing slot costs, platform fees, taxes, and total payable amount. Connects directly to Stripe payment confirmation."
+    },
+    {
+      "title": "Transactions History",
+      "images": [
+        "images/transactions.webp"
+      ],
+      "description": "The transactions history screen displaying incoming and outgoing payments across bookings, orders, and memberships. Filters records by date, status, and transaction type."
+    },
+    {
+      "title": "Transactions — Expenses",
+      "images": [
+        "images/transactions-expenses.webp"
+      ],
+      "description": "The expenses and payout breakdown view within transactions tracking court fees, coaching costs, and service charges. Gives users transparent financial visibility."
+    },
+    {
+      "title": "Profile Overview",
+      "images": [
+        "images/profile-profile-tab.webp"
+      ],
+      "description": "The primary profile tab displaying user identity, role badge, contact information, and editable account details. Tailored per role across Member, Club, Coach, Corporate, Merchandiser, and Freelancer."
+    },
+    {
+      "title": "Profile — Preferred Club",
+      "images": [
+        "images/profile-preferred-club.webp"
+      ],
+      "description": "The preferred club tab within the user profile for managing home clubs and favorite venues. Speeds up repeat court bookings and personalized club recommendations."
+    },
+    {
+      "title": "Profile — Branches",
+      "images": [
+        "images/profile-branches.webp"
+      ],
+      "description": "The club or corporate branches management tab listing associated facility locations and branch details. Enables multi-location organizations to manage all venues from one profile."
+    },
+    {
+      "title": "Profile — Services",
+      "images": [
+        "images/profile-services.webp"
+      ],
+      "description": "The services tab within Coach and Freelancer profiles detailing offered coaching, repair, or tournament services. Lets clients review capabilities and pricing."
+    },
+    {
+      "title": "Profile — Employer Details",
+      "images": [
+        "images/profile-employer-detail.webp"
+      ],
+      "description": "The employer details tab used by Corporate members and linked dependents to view organization sponsorship and affiliation info. Connects employee accounts to corporate billing."
+    },
+    {
+      "title": "Profile — Subscriptions",
+      "images": [
+        "images/profile-subscriptions.webp",
+        "images/profile-subscriptions-2.webp"
+      ],
+      "description": "The membership subscriptions section displaying active plans, billing cycles, renewal status, and detailed plan benefits for comparing and upgrading Smart Sports or club memberships."
+    },
+    {
+      "title": "Profile — Financials",
+      "images": [
+        "images/profile-financials.webp"
+      ],
+      "description": "The financials tab powered by UserFinancialProvider showing earnings, balances, and Stripe Connect onboarding status. Includes access to the Stripe onboarding webview and downloadable manual."
+    },
+    {
+      "title": "Profile — Bank Details",
+      "images": [
+        "images/profile-bank-details.webp"
+      ],
+      "description": "The bank details configuration tab for payouts, refunds, and Stripe Connect verification. Validates account and routing details securely for clubs, coaches, and freelancers."
+    },
+    {
+      "title": "Invite & Referrals",
+      "images": [
+        "images/invite-referrals.webp"
+      ],
+      "description": "The referrals and invite screen allowing users to share referral links via share_plus and track invited contacts. Encourages community growth across clubs and players."
+    },
+    {
+      "title": "Customer Support & Complaints",
+      "images": [
+        "images/my-complaints.webp"
+      ],
+      "description": "The customer support and complaints tracking screen where users submit issues and monitor resolution status. Available across all 6 user roles for direct support communication."
+    },
+    {
+      "title": "Notifications Center",
+      "images": [
+        "images/notifications.webp"
+      ],
+      "description": "The real-time notifications center powered by Firebase Cloud Messaging and NotificationProvider. Displays booking alerts, payment updates, and deep-linked action items."
+    },
+    {
+      "title": "General Settings",
+      "images": [
+        "images/general-setting.webp"
+      ],
+      "description": "The general settings screen providing password management, notification preferences, About Us, Terms of Service, and app version details. Ensures consistent account controls across all roles."
+    },
+    {
+      "title": "Team Definition & About",
+      "images": [
+        "images/team-definition.webp"
+      ],
+      "description": "The team definition and About screen highlighting the Sakiichi - Mirai project team, roles, and platform mission. Provides transparency into the creators behind Smart Sports."
+    }
+  ],
   "displayOrder": 1,
   "links": {
     "live": null,
