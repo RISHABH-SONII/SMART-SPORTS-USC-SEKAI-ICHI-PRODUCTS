@@ -197,8 +197,8 @@
     {
       "title": "Home — Nearby Clubs Discovery",
       "images": [
-        "images/home-clubs.webp",
-        "images/home-clubs-2.webp"
+        "images/home-clubs-2.webp",
+        "images/home-clubs.webp"
       ],
       "description": "The home screen's nearby clubs discovery feed powered by geolocation and Google Maps integration. Displays partner club cards with distance, location details, and quick navigation to venue profiles and available courts."
     },
@@ -341,8 +341,7 @@
       "images": [
         "images/my-bookings.webp",
         "images/my-bookings-collaboration.webp",
-        "images/my-bookings-archived.webp",
-        "images/my-bookings-empty.webp"
+        "images/my-bookings-archived.webp"
       ],
       "description": "The My Bookings management screen covering active and upcoming court reservations, collaborative/shared co-player bookings, archived past bookings, and the empty-state prompt when no reservations match the active filter."
     },
