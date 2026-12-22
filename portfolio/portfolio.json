@@ -375,11 +375,12 @@
       "description": "The primary profile tab displaying user identity, role badge, contact information, and editable account details. Tailored per role across Member, Club, Coach, Corporate, Merchandiser, and Freelancer."
     },
     {
-      "title": "Profile — Preferred Club",
+      "title": "Profile — Preferred Club & Employer Details",
       "images": [
-        "images/profile-preferred-club.webp"
+        "images/profile-preferred-club.webp",
+        "images/profile-employer-detail.webp"
       ],
-      "description": "The preferred club tab within the user profile for managing home clubs and favorite venues. Speeds up repeat court bookings and personalized club recommendations."
+      "description": "The profile affiliation section combining preferred home clubs and favorite venues with corporate employer sponsorship and organization details for streamlined repeat court bookings and corporate billing."
     },
     {
       "title": "Profile — Branches",
@@ -387,13 +388,6 @@
         "images/profile-branches.webp"
       ],
       "description": "The club or corporate branches management tab listing associated facility locations and branch details. Enables multi-location organizations to manage all venues from one profile."
-    },
-    {
-      "title": "Profile — Employer Details",
-      "images": [
-        "images/profile-employer-detail.webp"
-      ],
-      "description": "The employer details tab used by Corporate members and linked dependents to view organization sponsorship and affiliation info. Connects employee accounts to corporate billing."
     },
     {
       "title": "Profile — Subscriptions (Free & Privilege)",
